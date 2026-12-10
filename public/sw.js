@@ -1,6 +1,6 @@
 // ImparaPlay App Gestionale — Service Worker leggero per installazione PWA su Smartphone & Tablet
-const CACHE_NAME = "imparaplay-app-shell-v1";
-const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "imparaplay-app-shell-v2";
+const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

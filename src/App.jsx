@@ -1162,6 +1162,31 @@ export default function App(){
   const [mobileNavOpen,setMobileNavOpen]=useState(false);
   const [appSheetOpen,setAppSheetOpen]=useState(false);
   const [appPreviewMode,setAppPreviewMode]=useState("tablet"); // "tablet" | "phone" (usato solo su schermi >1180px)
+  const [installPromptEvent,setInstallPromptEvent]=useState(null);
+  const [isStandaloneApp,setIsStandaloneApp]=useState(()=>{
+    try{return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;}catch{return false;}
+  });
+  useEffect(()=>{
+    const onBeforeInstall=(e)=>{e.preventDefault();setInstallPromptEvent(e);};
+    const onInstalled=()=>{setInstallPromptEvent(null);setIsStandaloneApp(true);};
+    window.addEventListener("beforeinstallprompt",onBeforeInstall);
+    window.addEventListener("appinstalled",onInstalled);
+    return()=>{window.removeEventListener("beforeinstallprompt",onBeforeInstall);window.removeEventListener("appinstalled",onInstalled);};
+  },[]);
+  const triggerInstallApp=async()=>{
+    if(installPromptEvent){
+      try{
+        await installPromptEvent.prompt();
+        const choice=await installPromptEvent.userChoice.catch(()=>null);
+        if(choice?.outcome==="accepted")setInstallPromptEvent(null);
+        return;
+      }catch{}
+    }
+    const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
+    alert(isIos
+      ? "Su iPhone e iPad (Safari): tocca l'icona Condividi (quadrato con freccia in alto) in basso e scegli «Aggiungi alla schermata Home»."
+      : "Su Android (Chrome): tocca i tre puntini (⋮) in alto a destra del browser e scegli «Installa app» oppure «Aggiungi a schermata Home».");
+  };
   const toggleSidebar=()=>{
     if(typeof window!=="undefined"&&window.innerWidth<=960){
       setMobileNavOpen(v=>!v);
@@ -3193,7 +3218,13 @@ export default function App(){
   }
   if(!teacherAccess.authorized){
     const switchLoginMode=(m)=>{setLoginMode(m);setAccessNotice("");try{localStorage.setItem("imparaplay_login_mode",m);}catch{}};
-    return <div style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#f3f6fb",padding:24,fontFamily:"inherit"}}><section style={{width:"min(460px,100%)",background:"white",border:"1px solid #e2e8f0",borderRadius:20,padding:28,boxShadow:"0 18px 50px rgba(15,40,80,.10)"}}><div style={{display:"flex",alignItems:"center",gap:12,marginBottom:18}}><div style={{background:"#eaf2ff",color:"#2563b8",borderRadius:14,padding:12}}><GraduationCap size={26}/></div><div><h1 style={{margin:0,color:"#17365d"}}>ImparaPlay</h1><small style={{color:"#64748b"}}>Accesso personale · Docenti e Studenti</small></div></div><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,padding:5,borderRadius:12,background:"#f1f5f9",marginBottom:16}}><button type="button" onClick={()=>switchLoginMode("teacher")} style={{padding:"10px 12px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:loginMode==="teacher"?"#2459a6":"transparent",color:loginMode==="teacher"?"#fff":"#475569"}}>👨‍🏫 Docente</button><button type="button" onClick={()=>switchLoginMode("student")} style={{padding:"10px 12px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:loginMode==="student"?"#16a34a":"transparent",color:loginMode==="student"?"#fff":"#475569"}}>🎒 Studente</button></div><h2 style={{margin:"6px 0"}}>{loginMode==="student"?"Accesso Studente":"Accesso Docente"}</h2><p style={{color:"#64748b",fontSize:14,marginTop:4}}>{loginMode==="student"?"Inserisci il nickname e la password consegnati dal tuo docente per svolgere i compiti assegnati.":"Inserisci email e password del tuo account docente per aprire il Laboratorio e la gestione classi."}</p><label className="field"><span>{loginMode==="student"?"Nickname":"Email"}</span><input type={loginMode==="student"?"text":"email"} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder={loginMode==="student"?"es. sdb_1d oppure marco.rossi":"docente@scuola.it"} autoComplete="username"/></label><label className="field"><span>Password</span><input type="password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loginTeacher()} autoComplete="current-password"/></label><button className="primary wide" disabled={accessBusy||!loginEmail.trim()||!loginPassword} onClick={loginTeacher}>{accessBusy?"Accesso in corso…":loginMode==="student"?"Entra nel tuo spazio studente →":"Accedi a ImparaPlay"}</button>{accessNotice&&<p role="alert" style={{marginTop:14,color:"#b42318",fontSize:13,fontWeight:600}}>{accessNotice}</p>}<div style={{marginTop:18,padding:12,borderRadius:12,background:"#f8fafc",fontSize:12,color:"#64748b"}}>{loginMode==="student"?"Il nickname e la password vengono creati dal docente nel tuo profilo. Se li hai dimenticati, chiedi al docente di reimpostarli.":"Gli account docenti sono gestiti dall’amministratore. Gli studenti accedono dalla scheda «Studente» con nickname e password senza bisogno di email."}</div></section></div>;
+    return <div style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#f3f6fb",padding:24,fontFamily:"inherit"}}><section style={{width:"min(460px,100%)",background:"white",border:"1px solid #e2e8f0",borderRadius:20,padding:28,boxShadow:"0 18px 50px rgba(15,40,80,.10)"}}><div style={{display:"flex",alignItems:"center",gap:12,marginBottom:18}}><div style={{background:"#eaf2ff",color:"#2563b8",borderRadius:14,padding:12}}><GraduationCap size={26}/></div><div><h1 style={{margin:0,color:"#17365d"}}>ImparaPlay</h1><small style={{color:"#64748b"}}>Accesso personale · Docenti e Studenti</small></div></div><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,padding:5,borderRadius:12,background:"#f1f5f9",marginBottom:16}}><button type="button" onClick={()=>switchLoginMode("teacher")} style={{padding:"10px 12px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:loginMode==="teacher"?"#2459a6":"transparent",color:loginMode==="teacher"?"#fff":"#475569"}}>👨‍🏫 Docente</button><button type="button" onClick={()=>switchLoginMode("student")} style={{padding:"10px 12px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:loginMode==="student"?"#16a34a":"transparent",color:loginMode==="student"?"#fff":"#475569"}}>🎒 Studente</button></div><h2 style={{margin:"6px 0"}}>{loginMode==="student"?"Accesso Studente":"Accesso Docente"}</h2><p style={{color:"#64748b",fontSize:14,marginTop:4}}>{loginMode==="student"?"Inserisci il nickname e la password consegnati dal tuo docente per svolgere i compiti assegnati.":"Inserisci email e password del tuo account docente per aprire il Laboratorio e la gestione classi."}</p><label className="field"><span>{loginMode==="student"?"Nickname":"Email"}</span><input type={loginMode==="student"?"text":"email"} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder={loginMode==="student"?"es. sdb_1d oppure marco.rossi":"docente@scuola.it"} autoComplete="username"/></label><label className="field"><span>Password</span><input type="password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loginTeacher()} autoComplete="current-password"/></label><button className="primary wide" disabled={accessBusy||!loginEmail.trim()||!loginPassword} onClick={loginTeacher}>{accessBusy?"Accesso in corso…":loginMode==="student"?"Entra nel tuo spazio studente →":"Accedi a ImparaPlay"}</button>{accessNotice&&<p role="alert" style={{marginTop:14,color:"#b42318",fontSize:13,fontWeight:600}}>{accessNotice}</p>}{!isStandaloneApp&&<div style={{marginTop:14,padding:12,borderRadius:12,background:"#eff6ff",border:"1.5px solid #93c5fd",display:"grid",gap:8}}>
+  <div style={{fontSize:12.5,color:"#1e3a8a",fontWeight:700}}>📲 Installa ImparaPlay App sul telefono o tablet</div>
+  <button type="button" className="secondary wide" onClick={triggerInstallApp} style={{borderColor:"#2563eb",color:"#1d4ed8",fontWeight:800}}>
+    {installPromptEvent?"📲 Installa App adesso":"📲 Come installare sulla schermata Home"}
+  </button>
+</div>}
+<div style={{marginTop:14,padding:12,borderRadius:12,background:"#f8fafc",fontSize:12,color:"#64748b"}}>{loginMode==="student"?"Il nickname e la password vengono creati dal docente nel tuo profilo. Se li hai dimenticati, chiedi al docente di reimpostarli.":"Gli account docenti sono gestiti dall’amministratore. Gli studenti accedono dalla scheda «Studente» con nickname e password senza bisogno di email."}</div></section></div>;
   }
   if(!workspaceReady){
     return <div style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#f3f6fb",padding:24}}>Caricamento del workspace personale da Supabase…</div>;
@@ -4144,6 +4175,7 @@ export default function App(){
         </div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap",borderTop:"1px solid #e2e8f0",paddingTop:10}}>
           <button type="button" className="primary" style={{flex:1}} onClick={()=>{setAppSheetOpen(false);openGenerator("ai");}}><Plus size={16}/> Nuova attività AI</button>
+          {!isStandaloneApp&&<button type="button" className="secondary" onClick={()=>{setAppSheetOpen(false);triggerInstallApp();}} style={{borderColor:"#2563eb",color:"#1d4ed8"}}>📲 Installa App</button>}
           {teacherAccess.role!=="student"&&<button type="button" className="secondary" onClick={()=>{setAppSheetOpen(false);setRole("student");setView("student");}}>🎒 Vista Studente</button>}
         </div>
       </div>
