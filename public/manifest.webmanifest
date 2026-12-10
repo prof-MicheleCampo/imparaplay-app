@@ -1,0 +1,20 @@
+{
+  "name": "ImparaPlay App Gestionale",
+  "short_name": "ImparaPlay",
+  "description": "Applicazione gestionale scolastica per Smartphone e Tablet: classi, profili, attività AI, giochi e valutazioni.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f294a",
+  "theme_color": "#0f294a",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
