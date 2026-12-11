@@ -161,6 +161,100 @@ function buildStudentAdaptation(profile) {
   };
 }
 
+const AGENT_ROLE_OPTIONS = [
+  { id: "generale", label: "Docente / Facilitatore generale", prompt: "Assumi il ruolo di docente chiaro, empatico e ben strutturato." },
+  { id: "italiano", label: "Docente di Italiano e Letteratura", prompt: "Assumi il ruolo di docente di Italiano: cura comprensione del testo, lessico, analisi, sintesi e chiarezza espositiva." },
+  { id: "inglese_lingue", label: "Docente di Lingue straniere (Inglese / L2)", prompt: "Assumi il ruolo di docente di Lingue: usa esempi contestualizzati, vocabolario pratico, consegne chiare e bilinguismo mirato quando utile." },
+  { id: "matematica", label: "Docente di Matematica", prompt: "Assumi il ruolo di docente di Matematica: guida al ragionamento logico, passaggi ordinati, formule chiare e controllo del risultato." },
+  { id: "fisica_scienze", label: "Docente di Fisica, Chimica e Scienze", prompt: "Assumi il ruolo di docente di Scienze sperimentali: collega osservazione, grandezze, modelli, cause ed effetti reali." },
+  { id: "storia_diritto", label: "Docente di Storia, Geografia e Diritto", prompt: "Assumi il ruolo di docente di discipline storico-sociali: evidenzia contesto, nessi causali, fonti, parole chiave e cittadinanza." },
+  { id: "elettrotecnica_tech", label: "Docente di Elettrotecnica, Elettronica e Informatica", prompt: "Assumi il ruolo di docente tecnico-scientifico: privilegia schemi logici, principi di funzionamento, sicurezza, misure e applicazioni pratiche." },
+  { id: "sostegno_caa", label: "Docente di Sostegno / Inclusione e CAA", prompt: "Assumi il ruolo di docente specializzato per l'inclusione e la CAA: usa frasi brevi, struttura visiva, tappe graduali, anticipazione e rinforzo positivo." },
+  { id: "differenziato_autonomia", label: "Educatore / Docente per Programmazione Differenziata e Autonomie", prompt: "Assumi il ruolo di docente per programmazione differenziata e autonomie di vita: privilegia compiti concreti della vita quotidiana, istruzioni passo-passo, scelte chiare e traguardi realistici." }
+];
+
+const AGENT_TASK_OPTIONS = {
+  live: [
+    { id: "lezione_interattiva", label: "Lezione guidata a tappe con micro-spiegazioni e feedback QR", prompt: "Realizza una sequenza alternata di micro-spiegazioni brevi e momenti di verifica/feedback immediato per gli studenti." },
+    { id: "escape_room", label: "Escape Room didattica a missioni e codici", prompt: "Realizza un percorso a tappe in formato sfida/missione con indizi progressivi e verifica finale." },
+    { id: "brainstorming_dibattito", label: "Laboratorio guidato e discussione partecipata", prompt: "Realizza tappe che stimolino osservazione, confronto di idee, esempi pratici e sintesi condivisa." },
+    { id: "ripasso_attivo", label: "Ripasso attivo con domande lampo e chiarimento errori", prompt: "Realizza micro-blocchi di ripasso mirato seguiti da domande di controllo per fissare i concetti essenziali." }
+  ],
+  study: [
+    { id: "riassunto_strutturato", label: "Riassunto strutturato con titoli, parole chiave ed esempi", prompt: "Realizza un riassunto chiaro, ben scandito in paragrafi e sezioni con parole chiave ed esempi concreti." },
+    { id: "mappa_concettuale_guida", label: "Guida allo studio a punti chiave e schemi mentali", prompt: "Realizza una traccia di studio ordinata per punti essenziali, relazioni tra concetti e sintesi finale." },
+    { id: "set_esercizi_guidati", label: "Set didattico con spiegazione ed esercizi graduati", prompt: "Realizza un materiale di studio accompagnato da esercizi pratici con difficoltà graduale e aiuti." },
+    { id: "laboratorio_pratico", label: "Scheda operativa / laboratorio applicativo passo-passo", prompt: "Realizza una consegna operativa con passaggi numerati, esempi svolti e controllo finale." }
+  ]
+};
+
+const DIFFERENTIATED_LAB_PRESETS = [
+  {
+    id: "fare_la_spesa",
+    badge: "AUTONOMIA · QUOTIDIANITÀ",
+    title: "Laboratorio: Fare la spesa e gestire il budget",
+    subject: "Programmazione Differenziata · Autonomie",
+    goal: "Preparare la lista della spesa, riconoscere reparti e prodotti, confrontare prezzi semplici e calcolare il resto o il totale.",
+    topic: "Fare la spesa al supermercato: lista, reparti, prezzi unitari e calcolo del resto",
+    prompt: "Crea una lezione/attività pratica passo-passo su come fare la spesa: 1) fare la lista in base ai pasti della settimana, 2) orientarsi tra i reparti (ortofrutta, dispensa, latticini), 3) leggere il prezzo e confrontare il denaro disponibile con il totale, con esempi concreti e frasi brevi.",
+    defaultOutput: "set_didattico",
+    defaultLiveMode: "lesson"
+  },
+  {
+    id: "ricette_in_cucina",
+    badge: "AUTONOMIA · CUCINA",
+    title: "Laboratorio: Leggere e adattare le ricette in cucina",
+    subject: "Programmazione Differenziata · Autonomie",
+    goal: "Leggere una ricetta, preparare ingredienti e utensili in sicurezza e adattare le dosi in base al numero di persone.",
+    topic: "In cucina: leggere una ricetta, pesare gli ingredienti e adattare le dosi (per 2, 4 o 6 persone)",
+    prompt: "Crea un percorso operativo per la cucina: come leggere ingredienti e procedimento in ordine, controllare cosa serve prima di iniziare, rispettare le norme di igiene e sicurezza, e adattare le quantità (ad esempio raddoppiare o dimezzare una ricetta semplice) con esempi chiari.",
+    defaultOutput: "lezione",
+    defaultLiveMode: "lesson"
+  },
+  {
+    id: "organizzare_giornata",
+    badge: "AUTONOMIA · TEMPO & SPAZIO",
+    title: "Laboratorio: Organizzare la giornata e lo zaino",
+    subject: "Programmazione Differenziata · Autonomie",
+    goal: "Pianificare le fasi della giornata o della mattina, leggere l'orario e preparare l'occorrente senza dimenticanze.",
+    topic: "Organizzare la routine quotidiana, leggere l'orologio e preparare lo zaino o la borsa",
+    prompt: "Crea un'attività pratica con sequenze chiare su come organizzare la routine quotidiana: controllare l'orario, preparare l'occorrente con una checklist, gestire imprevisti semplici e seguire l'ordine delle azioni.",
+    defaultOutput: "riassunto",
+    defaultLiveMode: "lesson"
+  },
+  {
+    id: "comunicazione_servizi",
+    badge: "AUTONOMIA · COMUNITÀ",
+    title: "Laboratorio: Orientarsi nei servizi e chiedere aiuto",
+    subject: "Programmazione Differenziata · Autonomie",
+    goal: "Riconoscere segnali e luoghi utili, formulare richieste chiare e gestire situazioni pratiche quotidiane.",
+    topic: "Muoversi in autonomia: leggere cartelli, usare trasporti/servizi e chiedere informazioni in modo chiaro",
+    prompt: "Crea un laboratorio concreto su come orientarsi e comunicare in situazioni reali (es. chiedere un'informazione, leggere indicazioni o biglietti, scegliere cosa fare in caso di dubbio) con esempi di dialoghi brevi e tappe graduali.",
+    defaultOutput: "set_didattico",
+    defaultLiveMode: "escape_room"
+  }
+];
+
+function buildAgentInstructionBlock({ roleId, customRole, taskId, customTask, extraNotes }) {
+  const roleObj = AGENT_ROLE_OPTIONS.find(r => r.id === roleId) || AGENT_ROLE_OPTIONS[0];
+  const resolvedRole = roleId === "custom"
+    ? (String(customRole || "").trim() ? `Ruolo richiesto dal docente: ${String(customRole).trim()}.` : "Ruolo richiesto dal docente: docente specializzato della disciplina.")
+    : `${roleObj.prompt} (${roleObj.label}).`;
+  const taskPool = [...AGENT_TASK_OPTIONS.live, ...AGENT_TASK_OPTIONS.study];
+  const taskObj = taskPool.find(x => x.id === taskId);
+  const resolvedTask = taskId === "custom"
+    ? (String(customTask || "").trim() ? `Tipo di consegna richiesta: ${String(customTask).trim()}.` : "Tipo di consegna richiesta: consegna chiara e strutturata per la classe.")
+    : (taskObj ? `Tipo di consegna richiesta: ${taskObj.label}. ${taskObj.prompt}` : "");
+  const cleanExtra = String(extraNotes || "").trim();
+  return [
+    "[AGENTE PROGRAMMATO DAL DOCENTE]",
+    resolvedRole,
+    resolvedTask,
+    cleanExtra ? `Indicazioni aggiuntive dell'Agente: ${cleanExtra}` : ""
+  ].filter(Boolean).join(" ");
+}
+
+
 function RemoteMaterials({onUse,actionLabel="Crea attività da questo materiale",compact=false,multiSelect=false,selectedItems=null}){
   const [items,setItems]=useState([]);
   const [loading,setLoading]=useState(false);
@@ -1790,6 +1884,16 @@ export default function App(){
   const [genForm,setGenForm]=useState({profile:"",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª",subject:"Scienze",topic:"Gli animali",goal:"Associare un animale al suo ambiente",type:"quiz",questionCount:"5",questionType:"single",level:"Base",activityLanguage:"it",voxelTheme:"house",voxelMissionGoal:"",royaleMissionType:"chests",royaleMissionGoal:"",royaleIslandName:"",mathMode:"both",mathExerciseCount:6,mathProblemCount:2,mathDeliveryMode:"guided",mathTutorEnabled:true});
   const [studyMaterial,setStudyMaterial]=useState(null);
   const [studyMaterials,setStudyMaterials]=useState([]);
+  const [agentRole,setAgentRole]=useState("generale");
+  const [agentCustomRole,setAgentCustomRole]=useState("");
+  const [agentTask,setAgentTask]=useState("riassunto_strutturato");
+  const [agentCustomTask,setAgentCustomTask]=useState("");
+  const [agentNotes,setAgentNotes]=useState("");
+  const [liveAgentRole,setLiveAgentRole]=useState("generale");
+  const [liveAgentCustomRole,setLiveAgentCustomRole]=useState("");
+  const [liveAgentTask,setLiveAgentTask]=useState("lezione_interattiva");
+  const [liveAgentCustomTask,setLiveAgentCustomTask]=useState("");
+  const [liveAgentNotes,setLiveAgentNotes]=useState("");
   const [studySourceMode,setStudySourceMode]=useState("topic");
   const [studyCreationType,setStudyCreationType]=useState("");
   const [showStudyCreateChoice,setShowStudyCreateChoice]=useState(false);
@@ -1867,6 +1971,16 @@ export default function App(){
           setStudySchoolOrder(saved.studySchoolOrder||"Scuola secondaria di secondo grado - classe 1ª");
           setStudyOutput(saved.studyOutput||"riassunto");
           setStudyStudentType(saved.studyStudentType||"classe");
+          if(saved.agentRole)setAgentRole(saved.agentRole);
+          if(typeof saved.agentCustomRole==="string")setAgentCustomRole(saved.agentCustomRole);
+          if(saved.agentTask)setAgentTask(saved.agentTask);
+          if(typeof saved.agentCustomTask==="string")setAgentCustomTask(saved.agentCustomTask);
+          if(typeof saved.agentNotes==="string")setAgentNotes(saved.agentNotes);
+          if(saved.liveAgentRole)setLiveAgentRole(saved.liveAgentRole);
+          if(typeof saved.liveAgentCustomRole==="string")setLiveAgentCustomRole(saved.liveAgentCustomRole);
+          if(saved.liveAgentTask)setLiveAgentTask(saved.liveAgentTask);
+          if(typeof saved.liveAgentCustomTask==="string")setLiveAgentCustomTask(saved.liveAgentCustomTask);
+          if(typeof saved.liveAgentNotes==="string")setLiveAgentNotes(saved.liveAgentNotes);
           setStudyProfileId(saved.studyProfileId||"");
           setStudyResult(saved.studyResult||null);
           setMaterialSupportMaps(Array.isArray(saved.materialSupportMaps)?saved.materialSupportMaps:[]);
@@ -1895,6 +2009,8 @@ export default function App(){
     const draft={
       studyMaterial,studyMaterials,studySourceMode,studyTopic,studyPrompt,studyLength,studyLanguage,studySchoolOrder,studyOutput,
       studyStudentType,studyProfileId,studyResult,materialSupportMaps,
+      agentRole,agentCustomRole,agentTask,agentCustomTask,agentNotes,
+      liveAgentRole,liveAgentCustomRole,liveAgentTask,liveAgentCustomTask,liveAgentNotes,
       liveInstructions,liveMaterials,liveMode,liveDraft,
       wasGenerating:studyBusy,liveWasGenerating:liveGenerating,
       savedAt:new Date().toISOString()
@@ -1903,7 +2019,7 @@ export default function App(){
       console.warn("Salvataggio bozza Studio intelligente non riuscito:",error);
       setStudyError(current=>current||"Attenzione: la bozza temporanea non è stata salvata. Salva il lavoro nelle Attività prima di cambiare pagina.");
     });
-  },[teacherAccess.userId,teacherAccess.role,studyDraftReady,studyMaterial,studyMaterials,studySourceMode,studyTopic,studyPrompt,studyLength,studyLanguage,studySchoolOrder,studyOutput,studyStudentType,studyProfileId,studyResult,materialSupportMaps,liveInstructions,liveMaterials,liveMode,liveDraft,studyBusy,liveGenerating]);
+  },[teacherAccess.userId,teacherAccess.role,studyDraftReady,studyMaterial,studyMaterials,studySourceMode,studyTopic,studyPrompt,studyLength,studyLanguage,studySchoolOrder,studyOutput,studyStudentType,studyProfileId,studyResult,materialSupportMaps,agentRole,agentCustomRole,agentTask,agentCustomTask,agentNotes,liveAgentRole,liveAgentCustomRole,liveAgentTask,liveAgentCustomTask,liveAgentNotes,liveInstructions,liveMaterials,liveMode,liveDraft,studyBusy,liveGenerating]);
   const [score,setScore]=useState(0);
   const [answered,setAnswered]=useState(false);
   const [qIndex,setQIndex]=useState(0);
@@ -2488,15 +2604,19 @@ export default function App(){
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
       const useDocs=liveSourceMode==="document"||(liveSourceMode==="prompt"&&docs.length>0);
+      const agentBlock=buildAgentInstructionBlock({roleId:liveAgentRole,customRole:liveAgentCustomRole,taskId:liveAgentTask,customTask:liveAgentCustomTask,extraNotes:liveAgentNotes});
+      const combinedInstructions=[agentBlock,liveInstructions].filter(Boolean).join("\n\n");
+      const effectiveSourceMode=liveSourceMode==="prompt"?"prompt":liveSourceMode;
+      const effectivePrompt=liveSourceMode==="prompt"?[agentBlock,liveInstructions].filter(Boolean).join("\n\n"):agentBlock;
       const response=await apiFetch('/api/generate-study-aids',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
-          sourceMode:liveSourceMode,
-          topic:liveSourceMode==="topic"?liveTopic:(liveSourceMode==="prompt"&&!useDocs?liveInstructions:""),
-          prompt:liveSourceMode==="prompt"?liveInstructions:"",
+          sourceMode:effectiveSourceMode,
+          topic:liveSourceMode==="topic"?liveTopic:(liveSourceMode==="prompt"&&!useDocs?(liveInstructions||liveTopic):liveTopic),
+          prompt:effectivePrompt,
           materialNames:useDocs?docs.map(x=>x.name):[],
           length:studyLength,outputType:'lezione',studentType:studyStudentType,language:studyLanguage,schoolOrder:studySchoolOrder,
-          profile:profile||null,localMaps:materialSupportMaps,liveMode,teacherInstructions:liveInstructions
+          profile:profile||null,localMaps:materialSupportMaps,liveMode,teacherInstructions:combinedInstructions
         })
       });
       const result=await response.json().catch(()=>({}));
@@ -2543,6 +2663,29 @@ export default function App(){
   };
   const controlLiveLesson=async(activity,action)=>{try{const response=await apiFetch(`/api/live-session/${encodeURIComponent(activity.id)}/control`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Comando timer non riuscito.');persistActivities(activities.map(a=>String(a.id)===String(activity.id)?{...a,liveSession:data.session}:a));notify(action==='start'?'Lezione Live avviata.':action==='pause'?'Timer in pausa.':action==='next'?'Prossima fase avviata.':action==='previous'?'Fase precedente.':'Lezione riportata in attesa.');}catch(e){notify(e.message||'Errore timer.');}};
 
+  const applyDifferentiatedPreset=(preset,target="study")=>{
+    if(!preset)return;
+    setStudyStudentType("personalizzato");
+    if(target==="live"){
+      setLiveAgentRole("differenziato_autonomia");
+      setLiveAgentTask("lezione_interattiva");
+      setLiveSourceMode("prompt");
+      setLiveTopic(preset.topic);
+      setLiveInstructions(preset.prompt);
+      setLiveMode(preset.defaultLiveMode||"lesson");
+      setView("live");
+      notify(`Laboratorio «${preset.title}» caricato in Lezione Live con Agente per Programmazione Differenziata.`);
+    }else{
+      setAgentRole("differenziato_autonomia");
+      setAgentTask("laboratorio_pratico");
+      setStudySourceMode("prompt");
+      setStudyTopic(preset.topic);
+      setStudyPrompt(preset.prompt);
+      setStudyOutput(preset.defaultOutput||"set_didattico");
+      setView("study");
+      notify(`Laboratorio «${preset.title}» caricato in Studio intelligente con Agente per Programmazione Differenziata.`);
+    }
+  };
   const createStudyMaterial=async(creationType,outputOverride=null)=>{
     if(studySourceMode==="topic"&&!studyTopic.trim())return setStudyError("Inserisci prima l'argomento da sviluppare.");
     if(studySourceMode==="prompt"&&!studyPrompt.trim())return setStudyError("Scrivi prima le indicazioni per l'AI.");
@@ -2553,13 +2696,16 @@ export default function App(){
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
       const selectedSources=studyMaterials.length?studyMaterials:(studyMaterial?.name?[studyMaterial]:[]);
       const useDocument=studySourceMode==="document"||(studySourceMode==="prompt"&&selectedSources.length>0);
+      const agentBlock=buildAgentInstructionBlock({roleId:agentRole,customRole:agentCustomRole,taskId:agentTask,customTask:agentCustomTask,extraNotes:agentNotes});
+      const effectiveSourceMode=studySourceMode==="prompt"?"prompt":studySourceMode;
+      const effectivePrompt=studySourceMode==="prompt"?[agentBlock,studyPrompt.trim()].filter(Boolean).join("\n\n"):agentBlock;
       const requestBody={
-        sourceMode:studySourceMode,
+        sourceMode:effectiveSourceMode,
         materialName:useDocument?selectedSources[0]?.name:null,
         materialNames:useDocument?selectedSources.map(item=>item.name):[],
-        topic:studySourceMode==="topic"?studyTopic:(studySourceMode==="prompt"&&!useDocument?studyPrompt:""),
-        prompt:studySourceMode==="prompt"?studyPrompt:"",
-        teacherInstructions:`${(studySourceMode==="prompt"||studySourceMode==="document")?studyPrompt.trim():""} Formatta sempre il riassunto con titoli di sezione chiari usando ##, separa ogni paragrafo con una riga vuota, usa il **grassetto** per i concetti chiave e gli elenchi puntati (- ) per fasi o elenchi.`.trim(),
+        topic:studySourceMode==="topic"?studyTopic:(studySourceMode==="prompt"&&!useDocument?studyPrompt:studyTopic),
+        prompt:effectivePrompt,
+        teacherInstructions:`${agentBlock} ${(studySourceMode==="prompt"||studySourceMode==="document")?studyPrompt.trim():""} Formatta sempre il riassunto con titoli di sezione chiari usando ##, separa ogni paragrafo con una riga vuota, usa il **grassetto** per i concetti chiave e gli elenchi puntati (- ) per fasi o elenchi.`.trim(),
         length:studyLength,
         outputType:creationType==="verifica"?"set_didattico":(outputOverride||studyOutput),
         studentType:studyStudentType,
@@ -3476,7 +3622,30 @@ export default function App(){
           {sharedResources.length===0?<div className="placeholder-panel"><div className="placeholder-icon"><Library size={28}/></div><h3>Nessuna attività ancora condivisa</h3><p>Quando generi un riassunto, un set didattico, un quiz, un gioco o una lettura linguistica, clicca su <b>Condividi con docenti</b> (oppure usa il pulsante <b>Condividi</b> nel Laboratorio) per pubblicarlo qui e sulla piattaforma sorella.</p></div>:<div className="activity-list">{sharedResources.map(item=><div className="activity-row" key={item.id}><div className="activity-symbol"><Globe2 size={20}/></div><div className="activity-info"><div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}><b>{item.title}</b><span style={{display:"inline-flex",alignItems:"center",padding:"3px 8px",borderRadius:999,background:"#eaf2ff",color:"#2459a6",fontSize:10,fontWeight:800,letterSpacing:".04em",whiteSpace:"nowrap"}}>{activityTypeLabel(item.activity_type)}</span></div><span>{[item.subject,item.school_order,item.author_name].filter(Boolean).join(" · ")||"Risorsa didattica condivisa"} · Aggiornata il {dateLabel(item.updated_at)}</span></div><span className="status approved">Condivisa</span><button className="secondary" style={{color:"#b42318",borderColor:"#f2b8b5"}} disabled={sharedBusyId===String(item.id)} onClick={()=>unpublishSharedResource(item)}><Trash2 size={15}/> Rimuovi</button></div>)}</div>}
           <details className="settings-card" style={{marginTop:22}}><summary style={{cursor:"pointer",fontWeight:700}}>Archivio file sorgente e mappe dal computer (opzionale)</summary><div style={{display:"grid",gap:16,marginTop:14}}><RemoteMaterials onUse={(item)=>openGenerator("material",item)}/><section className="settings-card" style={{display:"grid",gap:10}}><div><h3 style={{margin:"0 0 4px"}}>Mappe di supporto dal computer</h3><p style={{margin:0,color:"#64748b",fontSize:13}}>Seleziona qui le mappe da utilizzare nel prossimo riassunto o set didattico dello Studio intelligente.</p></div><LocalMapPicker value={materialSupportMaps} onChange={setMaterialSupportMaps}/></section></div></details>
         </>}
-        {view==="study"&&role==="teacher"&&<><PageTitle title="Studio intelligente" desc="Crea riassunti, lezioni e set didattici partendo da un argomento, da un tuo prompt oppure dai documenti."/><div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box"}}><Field label="Da dove vuoi partire?"><select value={studySourceMode} onChange={e=>{setStudySourceMode(e.target.value);setStudyResult(null);setStudyError("");setStudyCreationType("");}}><option value="topic">Da un argomento</option><option value="prompt">Da un prompt / istruzioni</option><option value="document">Da uno o più documenti</option></select></Field>{studySourceMode==="topic"&&<Field label="Argomento da sviluppare"><textarea value={studyTopic} onChange={e=>setStudyTopic(e.target.value)} rows={3} placeholder="Es. Le galassie: classificazione, struttura e formazione" style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:10,font:"inherit"}}/></Field>}{studySourceMode==="prompt"&&<Field label="Prompt / indicazioni per l'AI"><textarea value={studyPrompt} onChange={e=>setStudyPrompt(e.target.value)} rows={5} placeholder="Descrivi l'argomento, gli aspetti da approfondire, gli obiettivi e il tipo di spiegazione desiderata…" style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:10,font:"inherit"}}/></Field>}{studySourceMode==="document"&&<Field label="Indicazioni sui documenti (facoltativo: argomenti da trattare, linguaggio, stile)"><textarea value={studyPrompt} onChange={e=>setStudyPrompt(e.target.value)} rows={3} placeholder="Es. Tratta solo il capitolo 2 e 3, usa un linguaggio semplice ma preciso, inserisci esempi pratici…" style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:10,font:"inherit"}}/></Field>}<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:16,borderRadius:16,background:"linear-gradient(120deg,#eaf3ff,#f5f0ff)",border:"1px solid #d9e6fb"}}><div style={{display:"flex",alignItems:"center",gap:12}}><div style={{width:44,height:44,borderRadius:13,display:"grid",placeItems:"center",background:"#fff",color:"#2563eb",boxShadow:"0 4px 14px #1d4ed81c"}}><FileText size={22}/></div><div><b style={{display:"block",fontSize:15}}>Documento da elaborare (se scegli questa modalità)</b><span style={{fontSize:13,color:"#52647d"}}>{studyMaterials.length?`${studyMaterials.length} documenti selezionati: ${studyMaterials.map(x=>x.name).join(" · ")}`:(studyMaterial?.name||"Nessun documento selezionato")}</span></div></div><button type="button" className="secondary" onClick={resetStudyWorkspace} disabled={studyBusy} title="Azzera la selezione e prepara una nuova attività"><Trash2 size={16}/> Nuova attività / Reset</button></div><div style={{padding:12,border:"1px solid #e2e8f0",borderRadius:12,background:"#fff"}}><b style={{display:"block",marginBottom:8}}>Archivio documenti (utilizzato nella modalità “Documenti”)</b><RemoteMaterials compact multiSelect actionLabel="Seleziona" onUse={(items)=>{const chosen=Array.isArray(items)?items:[items].filter(Boolean);setStudyMaterials(chosen);setStudyMaterial(chosen[0]||null);setStudyResult(null);setStudyError("");setStudyLibraryOpen(false);}}/></div><div style={{display:"flex",alignItems:"center",gap:9,marginTop:4}}><span style={{width:27,height:27,borderRadius:99,background:"#2563eb",color:"#fff",display:"grid",placeItems:"center",fontWeight:800}}>2</span><b>Personalizza il materiale didattico</b></div><div className="form-grid"><Field label="Materiale da generare"><select value={studyOutput} onChange={e=>setStudyOutput(e.target.value)}><option value="riassunto">Solo riassunto</option><option value="set_didattico">Set didattico · riassunto + esercizi</option><option value="lezione">Lezione guidata a tappe</option></select></Field><Field label="Tipo di riassunto"><select value={studyLength} onChange={e=>setStudyLength(e.target.value)}><option value="compatto">Compatto · concetti essenziali</option><option value="sintetico">Sintetico · breve ma completo nei punti chiave</option><option value="medio">Completo · spiegazione equilibrata</option><option value="approfondito">Approfondito · trattazione estesa, dettagli, esempi e collegamenti</option></select></Field><Field label="Anno scolastico frequentato"><select value={studySchoolOrder} onChange={e=>setStudySchoolOrder(e.target.value)}><option>Scuola dell’infanzia</option><option>Scuola primaria - classe 1ª</option><option>Scuola primaria - classe 2ª</option><option>Scuola primaria - classe 3ª</option><option>Scuola primaria - classe 4ª</option><option>Scuola primaria - classe 5ª</option><option>Scuola secondaria di primo grado - classe 1ª</option><option>Scuola secondaria di primo grado - classe 2ª</option><option>Scuola secondaria di primo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 1ª</option><option>Scuola secondaria di secondo grado - classe 2ª</option><option>Scuola secondaria di secondo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 4ª</option><option>Scuola secondaria di secondo grado - classe 5ª</option><option>Università</option></select></Field><Field label="Tipologia di studente"><select value={studyStudentType} onChange={e=>setStudyStudentType(e.target.value)}><option value="classe">Classe / livello ordinario</option><option value="DSA">Studente con DSA</option><option value="BES">Studente con BES</option><option value="difficolta-cognitive">Studente con difficoltà cognitive</option><option value="italiano-L2">Studente con italiano L2</option><option value="autismo">Studente che necessita di struttura e supporti visivi</option><option value="personalizzato">Percorso personalizzato / differenziato</option></select></Field><Field label="Lingua del materiale"><select value={studyLanguage} onChange={e=>setStudyLanguage(e.target.value)}><option value="it">Italiano</option><option value="en">Inglese</option><option value="ar">Arabo</option><option value="it-en">Italiano + Inglese</option><option value="it-ar">Italiano + Arabo</option></select></Field>{profiles.length>0&&<Field label="Adatta anche a un profilo funzionale (facoltativo)"><select value={studyProfileId} onChange={e=>setStudyProfileId(e.target.value)}><option value="">Nessun profilo specifico</option>{profiles.map(p=><option key={p.id} value={String(p.id)}>{p.name}</option>)}</select></Field>}</div><div className="notice"><Lightbulb size={18}/><span>La tipologia di studente serve a calibrare linguaggio, struttura, quantità di informazioni e supporti. Non vengono richiesti né utilizzati dati diagnostici.</span></div><div className="notice"><Clock size={18}/><span>Puoi passare a un'altra scheda del browser o a un'altra sezione di ImparaPlay: la generazione continua. La bozza viene conservata in questa sessione; se ricarichi la pagina durante l'attesa, potrai recuperare le impostazioni ma dovrai riavviare la richiesta.</span></div><button className="primary wide" style={{minHeight:52,fontSize:16,boxShadow:"0 8px 20px #2563eb30"}} disabled={studyBusy} onClick={()=>{if(studyOutput==="set_didattico"||studyOutput==="lezione"){createStudyMaterial("ripasso",studyOutput);}else if(!studyCreationType){setStudyChoiceAction("create");setShowStudyCreateChoice(true);}else createStudyMaterial(studyCreationType);}}>{studyBusy?"Sto preparando il materiale…":studyCreationType?`Crea ${studyCreationType}`:"Crea"}</button>{studyError&&<p role="alert" style={{color:"#b42318",background:"#fff1f0",padding:12,borderRadius:8}}>{studyError}</p>}</div>{studyResult&&<StudyResults result={studyResult} mode={studyOutput} schoolOrder={studySchoolOrder} language={studyLanguage} initialSupportMaps={materialSupportMaps} onChange={setStudyResult} onShare={({supportMaps,questions,content,contentHtml,keyPoints}={})=>publishToSharedResources({id:`study-${studyResult.title||"materiale"}`,type:studyOutput==="lezione"?"guided_lesson":studyOutput==="set_didattico"?"study_set":"study_summary",title:studyResult.title||"Riassunto",goal:"Materiale didattico condiviso",schoolOrder:studySchoolOrder,language:studyLanguage,content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,questions:questions||[],lessonPlan:studyResult.lessonPlan||[],totalDurationMinutes:studyResult.totalDurationMinutes||0})} onSave={({supportMaps,questions,content,contentHtml,keyPoints}={})=>studyOutput==="lezione"?saveMaterialDraft("guided_lesson",{title:studyResult.title||"Lezione guidata",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,lessonPlan:studyResult.lessonPlan,totalDurationMinutes:studyResult.totalDurationMinutes}):studyOutput==="set_didattico"?saveMaterialDraft("study_set",{title:`Set didattico – ${studyResult.title||"Riassunto"}`,content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,questions}):saveMaterialDraft("study_summary",{title:studyResult.title||"Riassunto",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps})} onAssign={({supportMaps,questions,content,contentHtml,keyPoints}={})=>studyOutput==="lezione"?createAndAssignMaterial("guided_lesson",{title:studyResult.title||"Lezione guidata",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,lessonPlan:studyResult.lessonPlan,totalDurationMinutes:studyResult.totalDurationMinutes}):studyOutput==="set_didattico"?createAndAssignMaterial("study_set",{title:`Set didattico – ${studyResult.title||"Riassunto"}`,content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,questions}):createAndAssignMaterial("study_summary",{title:studyResult.title||"Riassunto",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps})}/>}</>}
+        {view==="study"&&role==="teacher"&&<><PageTitle title="Studio intelligente" desc="Crea riassunti, lezioni e set didattici partendo da un argomento, da un tuo prompt oppure dai documenti."/><div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box"}}><Field label="Da dove vuoi partire?"><select value={studySourceMode} onChange={e=>{setStudySourceMode(e.target.value);setStudyResult(null);setStudyError("");setStudyCreationType("");}}><option value="topic">Da un argomento</option><option value="prompt">Da un prompt / istruzioni</option><option value="document">Da uno o più documenti</option></select></Field>{studySourceMode==="topic"&&<Field label="Argomento da sviluppare"><textarea value={studyTopic} onChange={e=>setStudyTopic(e.target.value)} rows={3} placeholder="Es. Le galassie: classificazione, struttura e formazione" style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:10,font:"inherit"}}/></Field>}{studySourceMode==="prompt"&&<Field label="Prompt / indicazioni per l'AI"><textarea value={studyPrompt} onChange={e=>setStudyPrompt(e.target.value)} rows={5} placeholder="Descrivi l'argomento, gli aspetti da approfondire, gli obiettivi e il tipo di spiegazione desiderata…" style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:10,font:"inherit"}}/></Field>}{studySourceMode==="document"&&<Field label="Indicazioni sui documenti (facoltativo: argomenti da trattare, linguaggio, stile)"><textarea value={studyPrompt} onChange={e=>setStudyPrompt(e.target.value)} rows={3} placeholder="Es. Tratta solo il capitolo 2 e 3, usa un linguaggio semplice ma preciso, inserisci esempi pratici…" style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:10,font:"inherit"}}/></Field>}<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:16,borderRadius:16,background:"linear-gradient(120deg,#eaf3ff,#f5f0ff)",border:"1px solid #d9e6fb"}}><div style={{display:"flex",alignItems:"center",gap:12}}><div style={{width:44,height:44,borderRadius:13,display:"grid",placeItems:"center",background:"#fff",color:"#2563eb",boxShadow:"0 4px 14px #1d4ed81c"}}><FileText size={22}/></div><div><b style={{display:"block",fontSize:15}}>Documento da elaborare (se scegli questa modalità)</b><span style={{fontSize:13,color:"#52647d"}}>{studyMaterials.length?`${studyMaterials.length} documenti selezionati: ${studyMaterials.map(x=>x.name).join(" · ")}`:(studyMaterial?.name||"Nessun documento selezionato")}</span></div></div><button type="button" className="secondary" onClick={resetStudyWorkspace} disabled={studyBusy} title="Azzera la selezione e prepara una nuova attività"><Trash2 size={16}/> Nuova attività / Reset</button></div><div style={{padding:12,border:"1px solid #e2e8f0",borderRadius:12,background:"#fff"}}><b style={{display:"block",marginBottom:8}}>Archivio documenti (utilizzato nella modalità “Documenti”)</b><RemoteMaterials compact multiSelect actionLabel="Seleziona" onUse={(items)=>{const chosen=Array.isArray(items)?items:[items].filter(Boolean);setStudyMaterials(chosen);setStudyMaterial(chosen[0]||null);setStudyResult(null);setStudyError("");setStudyLibraryOpen(false);}}/></div><div style={{padding:14,borderRadius:14,background:"#f8fbff",border:"1.5px solid #bfdbfe",display:"grid",gap:12}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+    <div><b style={{color:"#17365d",fontSize:14.5}}>🤖 Programma l'Agente AI per questa generazione</b><div style={{fontSize:12,color:"#64748b"}}>Funziona sia con argomento/prompt sia con uno o più file selezionati.</div></div>
+    <span className="tag">Agente attivo</span>
+  </div>
+  <div className="form-grid">
+    <Field label="1. Che ruolo deve assumere l'AI?">
+      <select value={agentRole} onChange={e=>setAgentRole(e.target.value)}>
+        {AGENT_ROLE_OPTIONS.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+        <option value="custom">Altro ruolo personalizzato (scrivi tu)…</option>
+      </select>
+    </Field>
+    <Field label="2. Che tipo di consegna deve realizzare?">
+      <select value={agentTask} onChange={e=>setAgentTask(e.target.value)}>
+        {AGENT_TASK_OPTIONS.study.map(tk=><option key={tk.id} value={tk.id}>{tk.label}</option>)}
+        <option value="custom">Altra consegna personalizzata (scrivi tu)…</option>
+      </select>
+    </Field>
+  </div>
+  {agentRole==="custom"&&<Field label="Specifica il ruolo dell'Agente (es. Docente di Italiano, Docente di Storia dell'Arte)"><input value={agentCustomRole} onChange={e=>setAgentCustomRole(e.target.value)} placeholder="Es. Docente di Italiano"/></Field>}
+  {agentTask==="custom"&&<Field label="Specifica la consegna richiesta all'Agente"><input value={agentCustomTask} onChange={e=>setAgentCustomTask(e.target.value)} placeholder="Es. Spiegazione con schema comparativo, esempi guidati e domande di verifica"/></Field>}
+  <Field label="Istruzioni extra per l'Agente (facoltativo)"><input value={agentNotes} onChange={e=>setAgentNotes(e.target.value)} placeholder="Es. Evidenzia le parole chiave, usa esempi concreti, mantieni un tono incoraggiante"/></Field>
+</div>
+<div style={{display:"flex",alignItems:"center",gap:9,marginTop:4}}><span style={{width:27,height:27,borderRadius:99,background:"#2563eb",color:"#fff",display:"grid",placeItems:"center",fontWeight:800}}>2</span><b>Personalizza il materiale didattico</b></div><div className="form-grid"><Field label="Materiale da generare"><select value={studyOutput} onChange={e=>setStudyOutput(e.target.value)}><option value="riassunto">Solo riassunto</option><option value="set_didattico">Set didattico · riassunto + esercizi</option><option value="lezione">Lezione guidata a tappe</option></select></Field><Field label="Tipo di riassunto"><select value={studyLength} onChange={e=>setStudyLength(e.target.value)}><option value="compatto">Compatto · concetti essenziali</option><option value="sintetico">Sintetico · breve ma completo nei punti chiave</option><option value="medio">Completo · spiegazione equilibrata</option><option value="approfondito">Approfondito · trattazione estesa, dettagli, esempi e collegamenti</option></select></Field><Field label="Anno scolastico frequentato"><select value={studySchoolOrder} onChange={e=>setStudySchoolOrder(e.target.value)}><option>Scuola dell’infanzia</option><option>Scuola primaria - classe 1ª</option><option>Scuola primaria - classe 2ª</option><option>Scuola primaria - classe 3ª</option><option>Scuola primaria - classe 4ª</option><option>Scuola primaria - classe 5ª</option><option>Scuola secondaria di primo grado - classe 1ª</option><option>Scuola secondaria di primo grado - classe 2ª</option><option>Scuola secondaria di primo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 1ª</option><option>Scuola secondaria di secondo grado - classe 2ª</option><option>Scuola secondaria di secondo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 4ª</option><option>Scuola secondaria di secondo grado - classe 5ª</option><option>Università</option></select></Field><Field label="Tipologia di studente"><select value={studyStudentType} onChange={e=>setStudyStudentType(e.target.value)}><option value="classe">Classe / livello ordinario</option><option value="DSA">Studente con DSA</option><option value="BES">Studente con BES</option><option value="difficolta-cognitive">Studente con difficoltà cognitive</option><option value="italiano-L2">Studente con italiano L2</option><option value="autismo">Studente che necessita di struttura e supporti visivi</option><option value="personalizzato">Percorso personalizzato / differenziato</option></select></Field><Field label="Lingua del materiale"><select value={studyLanguage} onChange={e=>setStudyLanguage(e.target.value)}><option value="it">Italiano</option><option value="en">Inglese</option><option value="ar">Arabo</option><option value="it-en">Italiano + Inglese</option><option value="it-ar">Italiano + Arabo</option></select></Field>{profiles.length>0&&<Field label="Adatta anche a un profilo funzionale (facoltativo)"><select value={studyProfileId} onChange={e=>setStudyProfileId(e.target.value)}><option value="">Nessun profilo specifico</option>{profiles.map(p=><option key={p.id} value={String(p.id)}>{p.name}</option>)}</select></Field>}</div><div className="notice"><Lightbulb size={18}/><span>La tipologia di studente serve a calibrare linguaggio, struttura, quantità di informazioni e supporti. Non vengono richiesti né utilizzati dati diagnostici.</span></div><div className="notice"><Clock size={18}/><span>Puoi passare a un'altra scheda del browser o a un'altra sezione di ImparaPlay: la generazione continua. La bozza viene conservata in questa sessione; se ricarichi la pagina durante l'attesa, potrai recuperare le impostazioni ma dovrai riavviare la richiesta.</span></div><button className="primary wide" style={{minHeight:52,fontSize:16,boxShadow:"0 8px 20px #2563eb30"}} disabled={studyBusy} onClick={()=>{if(studyOutput==="set_didattico"||studyOutput==="lezione"){createStudyMaterial("ripasso",studyOutput);}else if(!studyCreationType){setStudyChoiceAction("create");setShowStudyCreateChoice(true);}else createStudyMaterial(studyCreationType);}}>{studyBusy?"Sto preparando il materiale…":studyCreationType?`Crea ${studyCreationType}`:"Crea"}</button>{studyError&&<p role="alert" style={{color:"#b42318",background:"#fff1f0",padding:12,borderRadius:8}}>{studyError}</p>}</div>{studyResult&&<StudyResults result={studyResult} mode={studyOutput} schoolOrder={studySchoolOrder} language={studyLanguage} initialSupportMaps={materialSupportMaps} onChange={setStudyResult} onShare={({supportMaps,questions,content,contentHtml,keyPoints}={})=>publishToSharedResources({id:`study-${studyResult.title||"materiale"}`,type:studyOutput==="lezione"?"guided_lesson":studyOutput==="set_didattico"?"study_set":"study_summary",title:studyResult.title||"Riassunto",goal:"Materiale didattico condiviso",schoolOrder:studySchoolOrder,language:studyLanguage,content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,questions:questions||[],lessonPlan:studyResult.lessonPlan||[],totalDurationMinutes:studyResult.totalDurationMinutes||0})} onSave={({supportMaps,questions,content,contentHtml,keyPoints}={})=>studyOutput==="lezione"?saveMaterialDraft("guided_lesson",{title:studyResult.title||"Lezione guidata",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,lessonPlan:studyResult.lessonPlan,totalDurationMinutes:studyResult.totalDurationMinutes}):studyOutput==="set_didattico"?saveMaterialDraft("study_set",{title:`Set didattico – ${studyResult.title||"Riassunto"}`,content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,questions}):saveMaterialDraft("study_summary",{title:studyResult.title||"Riassunto",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps})} onAssign={({supportMaps,questions,content,contentHtml,keyPoints}={})=>studyOutput==="lezione"?createAndAssignMaterial("guided_lesson",{title:studyResult.title||"Lezione guidata",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,lessonPlan:studyResult.lessonPlan,totalDurationMinutes:studyResult.totalDurationMinutes}):studyOutput==="set_didattico"?createAndAssignMaterial("study_set",{title:`Set didattico – ${studyResult.title||"Riassunto"}`,content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps,questions}):createAndAssignMaterial("study_summary",{title:studyResult.title||"Riassunto",content:content||studyResult.summary,contentHtml:contentHtml||studyResult.summaryHtml||plainTextToRichHtml(content||studyResult.summary||""),keyPoints:keyPoints||studyResult.keyPoints||[],supportMaps})}/>}</>}
         {view==="live"&&role==="teacher"&&<><PageTitle title="Lezione Live" desc="Progetta micro-spiegazioni (slide AI o presentazioni Canva/PowerPoint) alternate a feedback immediati (domande AI via QR Code o giochi esterni come Genially). Tutto è proiettabile alla LIM e condivisibile su ImparaPlay-View." action={<button className="secondary" type="button" onClick={createBlankLiveDraft}><Plus size={16}/>Crea da zero (Canva / Genially)</button>}/>
 <div className="settings-card live-page-card" style={{display:'grid',gap:16,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box"}}>
   <Field label="Da dove vuoi partire per generare la Lezione Live con AI?">
@@ -3489,6 +3658,26 @@ export default function App(){
   {liveSourceMode==="topic"&&<Field label="Argomento della lezione"><input value={liveTopic} onChange={e=>setLiveTopic(e.target.value)} placeholder="Es. La legge di Ohm e i circuiti in serie e parallelo"/></Field>}
   {liveSourceMode==="document"&&<div style={{padding:12,border:'1px solid #e2e8f0',borderRadius:12,background:'#fff'}}><b style={{display:'block',marginBottom:6}}>Documenti selezionati: {liveMaterials.length?liveMaterials.map(x=>x.name).join(' · '):(studyMaterial?.name||'nessuno')}</b><RemoteMaterials compact multiSelect actionLabel="Usa per la Lezione Live" onUse={items=>{const chosen=Array.isArray(items)?items:[items].filter(Boolean);setLiveMaterials(chosen);setStudyMaterial(chosen[0]||null);setLiveError('');}}/></div>}
   {liveSourceMode==="prompt"&&<details className="settings-card" style={{padding:10}}><summary style={{cursor:'pointer',fontWeight:700,fontSize:13}}>Allega anche documenti dall'archivio (facoltativo · {liveMaterials.length} selezionati)</summary><div style={{marginTop:8}}><RemoteMaterials compact multiSelect actionLabel="Seleziona" onUse={items=>setLiveMaterials(Array.isArray(items)?items:[items].filter(Boolean))}/></div></details>}
+  <div style={{padding:14,borderRadius:14,background:"#f8fbff",border:"1.5px solid #93c5fd",display:"grid",gap:12}}>
+    <div><b style={{color:"#17365d",fontSize:14.5}}>🤖 Programma l'Agente per la Lezione Live</b><div style={{fontSize:12,color:"#64748b"}}>Prima scegli che ruolo deve assumere l'AI (es. Docente di Italiano) e poi che tipo di consegna deve realizzare, sia con un file sia partendo da zero.</div></div>
+    <div className="form-grid">
+      <Field label="1. Che ruolo deve assumere l'AI?">
+        <select value={liveAgentRole} onChange={e=>setLiveAgentRole(e.target.value)}>
+          {AGENT_ROLE_OPTIONS.map(r=><option key={r.id} value={r.id}>{r.label}</option>)}
+          <option value="custom">Altro ruolo personalizzato (scrivi tu)…</option>
+        </select>
+      </Field>
+      <Field label="2. Che tipo di consegna deve realizzare?">
+        <select value={liveAgentTask} onChange={e=>setLiveAgentTask(e.target.value)}>
+          {AGENT_TASK_OPTIONS.live.map(tk=><option key={tk.id} value={tk.id}>{tk.label}</option>)}
+          <option value="custom">Altra consegna personalizzata (scrivi tu)…</option>
+        </select>
+      </Field>
+    </div>
+    {liveAgentRole==="custom"&&<Field label="Specifica il ruolo dell'Agente per la Lezione Live"><input value={liveAgentCustomRole} onChange={e=>setLiveAgentCustomRole(e.target.value)} placeholder="Es. Docente di Italiano"/></Field>}
+    {liveAgentTask==="custom"&&<Field label="Specifica la consegna richiesta per la Lezione Live"><input value={liveAgentCustomTask} onChange={e=>setLiveAgentCustomTask(e.target.value)} placeholder="Es. Spiegazione a tappe su analisi del testo con domande interattive"/></Field>}
+    <Field label="Vincoli o indicazioni aggiuntive dell'Agente (facoltativo)"><input value={liveAgentNotes} onChange={e=>setLiveAgentNotes(e.target.value)} placeholder="Es. 3 micro-spiegazioni brevi con esempi pratici e 2 domande di verifica per tappa"/></Field>
+  </div>
   <div className="form-grid">
     <Field label="Tipo di lezione"><select value={liveMode} onChange={e=>setLiveMode(e.target.value)}><option value="lesson">Lezione Live (mini-presentazioni + feedback QR)</option><option value="escape_room">Escape Room didattica a tappe</option></select></Field>
     <Field label="Anno scolastico"><select value={studySchoolOrder} onChange={e=>setStudySchoolOrder(e.target.value)}><option>Scuola primaria - classe 4ª</option><option>Scuola primaria - classe 5ª</option><option>Scuola secondaria di primo grado - classe 1ª</option><option>Scuola secondaria di primo grado - classe 2ª</option><option>Scuola secondaria di primo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 1ª</option><option>Scuola secondaria di secondo grado - classe 2ª</option><option>Scuola secondaria di secondo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 4ª</option><option>Scuola secondaria di secondo grado - classe 5ª</option></select></Field>
@@ -3577,7 +3766,29 @@ export default function App(){
     <button type="button" className="primary" onClick={()=>launchSpatialConsole(false,"grid")}>▶ Apri Console Spaziale</button>
     <button type="button" className="secondary" onClick={()=>launchSpatialConsole(true,"grid")}>+ Salva tra le attività</button>
   </div>
-</div><div className="special-banner"><div className="special-symbol"><Brain size={28}/></div><div><h2>Profili funzionali degli studenti</h2><p>In questo elenco compaiono soltanto gli studenti per i quali hai indicato una documentazione nella scheda. Puoi anche creare direttamente da qui un nuovo profilo funzionale senza indicare certificazioni: resterà visibile in questa sezione.</p></div></div>{specialProfiles.length===0?<div className="placeholder-panel"><div className="placeholder-icon"><Users size={28}/></div><h3>Nessun profilo presente in Percorsi speciali</h3><p>Gli studenti senza documentazione non vengono mostrati automaticamente. Puoi creare da qui un profilo funzionale dedicato, lasciando la documentazione su “Nessuna indicazione”.</p><button className="primary" onClick={()=>openProfileCreator(true)}><Plus size={16}/>Crea il primo profilo funzionale</button></div>:<div className="profile-grid">{specialProfiles.map(student=><div className="profile-card" key={student.id}><div className="profile-top"><div className="avatar soft">{String(student.name||"?").slice(0,1).toUpperCase()}</div><span className="status-dot"/></div><h3>{student.name}</h3><p>{student.schoolOrder||"Anno di frequenza da indicare"} · {classes.find(c=>String(c.id)===String(student.classId))?.name||"Senza classe"}</p><div className="profile-meta"><span>{student.documentationType==="law104_c1"?"L.104 art.3 c.1":student.documentationType==="law104_c3"?"L.104 art.3 c.3":student.documentationType==="law170_dsa"?`L.170/2010 – DSA${student.dsaTypes?.length?` · ${student.dsaTypes.join(", ")}`:""}`:"Profilo creato da Percorsi speciali · nessuna documentazione"}</span></div><button className="primary" style={{width:"100%",marginTop:12}} onClick={()=>openFunctionalProfile(student)}><Check size={16}/>Apri / modifica profilo funzionale</button><button className="secondary" style={{width:"100%",marginTop:8}} onClick={()=>printFunctionalProfile({...student,className:classes.find(c=>String(c.id)===String(student.classId))?.name||""})}><FileText size={15}/>Stampa / salva profilo in PDF</button><button className="secondary" style={{width:"100%",marginTop:8,color:"#b42318",borderColor:"#f2b8b5"}} onClick={()=>deleteProfile(student)}><Trash2 size={15}/>Elimina profilo</button></div>)}</div>}<div className="notice" style={{marginTop:16}}><ShieldCheck size={18}/><span>La documentazione è facoltativa. Gli studenti senza documentazione non vengono inseriti automaticamente in questa sezione; i profili creati direttamente qui restano visibili. La documentazione non determina automaticamente l'appartenenza a un percorso BES.</span></div></>}
+</div><section className="settings-card" style={{marginBottom:18,display:"grid",gap:14,border:"2px solid #c4b5fd",background:"linear-gradient(135deg,#faf5ff,#eff6ff)"}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+    <div>
+      <span className="tag" style={{background:"#ede9fe",color:"#5b21b6",fontWeight:800}}>PROGRAMMAZIONE DIFFERENZIATA · AUTONOMIE REALISTICHE</span>
+      <h2 style={{margin:"6px 0 4px",color:"#1e1b4b"}}>Laboratori pratici di vita quotidiana e autonomie</h2>
+      <p style={{margin:0,fontSize:13.5,color:"#334155"}}>Attività concrete pensate per studenti con programmazione differenziata: fare la spesa, adattare le ricette in cucina, organizzare la giornata o orientarsi nei servizi, con Agente dedicato e adattamento del percorso.</p>
+    </div>
+  </div>
+  <div className="quick-grid">
+    {DIFFERENTIATED_LAB_PRESETS.map(preset=><div className="quick-card" key={preset.id} style={{display:"flex",flexDirection:"column",justifyContent:"space-between",gap:10,background:"#fff"}}>
+      <div>
+        <span style={{display:"inline-block",padding:"2px 8px",borderRadius:999,background:"#f3e8ff",color:"#6b21a8",fontSize:10.5,fontWeight:800,marginBottom:6}}>{preset.badge}</span>
+        <h3 style={{margin:"0 0 6px",fontSize:15.5,color:"#0f172a"}}>{preset.title}</h3>
+        <p style={{margin:0,fontSize:13,color:"#475569",lineHeight:1.45}}>{preset.goal}</p>
+      </div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <button type="button" className="small-primary" onClick={()=>applyDifferentiatedPreset(preset,"study")}>✨ Prepara in Studio AI</button>
+        <button type="button" className="secondary" style={{fontSize:12,padding:"6px 10px"}} onClick={()=>applyDifferentiatedPreset(preset,"live")}>▶ Lezione Live</button>
+      </div>
+    </div>)}
+  </div>
+</section>
+<div className="special-banner"><div className="special-symbol"><Brain size={28}/></div><div><h2>Profili funzionali degli studenti</h2><p>In questo elenco compaiono soltanto gli studenti per i quali hai indicato una documentazione nella scheda. Puoi anche creare direttamente da qui un nuovo profilo funzionale senza indicare certificazioni: resterà visibile in questa sezione.</p></div></div>{specialProfiles.length===0?<div className="placeholder-panel"><div className="placeholder-icon"><Users size={28}/></div><h3>Nessun profilo presente in Percorsi speciali</h3><p>Gli studenti senza documentazione non vengono mostrati automaticamente. Puoi creare da qui un profilo funzionale dedicato, lasciando la documentazione su “Nessuna indicazione”.</p><button className="primary" onClick={()=>openProfileCreator(true)}><Plus size={16}/>Crea il primo profilo funzionale</button></div>:<div className="profile-grid">{specialProfiles.map(student=><div className="profile-card" key={student.id}><div className="profile-top"><div className="avatar soft">{String(student.name||"?").slice(0,1).toUpperCase()}</div><span className="status-dot"/></div><h3>{student.name}</h3><p>{student.schoolOrder||"Anno di frequenza da indicare"} · {classes.find(c=>String(c.id)===String(student.classId))?.name||"Senza classe"}</p><div className="profile-meta"><span>{student.documentationType==="law104_c1"?"L.104 art.3 c.1":student.documentationType==="law104_c3"?"L.104 art.3 c.3":student.documentationType==="law170_dsa"?`L.170/2010 – DSA${student.dsaTypes?.length?` · ${student.dsaTypes.join(", ")}`:""}`:"Profilo creato da Percorsi speciali · nessuna documentazione"}</span></div><button className="primary" style={{width:"100%",marginTop:12}} onClick={()=>openFunctionalProfile(student)}><Check size={16}/>Apri / modifica profilo funzionale</button><button className="secondary" style={{width:"100%",marginTop:8}} onClick={()=>printFunctionalProfile({...student,className:classes.find(c=>String(c.id)===String(student.classId))?.name||""})}><FileText size={15}/>Stampa / salva profilo in PDF</button><button className="secondary" style={{width:"100%",marginTop:8,color:"#b42318",borderColor:"#f2b8b5"}} onClick={()=>deleteProfile(student)}><Trash2 size={15}/>Elimina profilo</button></div>)}</div>}<div className="notice" style={{marginTop:16}}><ShieldCheck size={18}/><span>La documentazione è facoltativa. Gli studenti senza documentazione non vengono inseriti automaticamente in questa sezione; i profili creati direttamente qui restano visibili. La documentazione non determina automaticamente l'appartenenza a un percorso BES.</span></div></>}
         {view==="review"&&role==="teacher"&&reviewActivity&&<><PageTitle title="Revisione attività" desc="Controlla e modifica ogni domanda. L'attività resta una bozza fino alla tua approvazione." action={<button className="secondary" onClick={()=>setView("lab")}>Torna al laboratorio</button>}/><div className="review-panel"><div className="review-meta"><span className="status draft">Bozza · non assegnabile</span><span className="tag">{reviewActivity.generator==="gemini-api"?`Gemini · ${reviewActivity.aiModel||"API"}`:"Contenuto locale"}</span></div><Field label="Titolo attività"><input value={reviewActivity.title} onChange={e=>setReviewActivity({...reviewActivity,title:e.target.value})}/></Field><Field label="Obiettivo didattico"><input value={reviewActivity.goal} onChange={e=>setReviewActivity({...reviewActivity,goal:e.target.value})}/></Field><div className="settings-card" style={{marginBottom:14,display:"grid",gap:10,border:"1px solid #dbeafe",background:"#f8fbff"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
             <div style={{fontSize:13}}><b>Lingua dell'attività:</b> {({it:"Italiano",en:"Inglese",ar:"Arabo","it-ar":"Italiano + arabo","it-en":"Italiano + inglese","en-ar":"Inglese + arabo"})[reviewActivity.activityLanguage||reviewActivity.language||"it"]||"Italiano"}</div>
