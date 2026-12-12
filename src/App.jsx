@@ -3071,29 +3071,47 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     }
     finally{setWsBusy(false);}
   };
-  const generateWsAiImage=(style="craft")=>{
-    if(!wsResult)return;
+  const generateWsAiImage=async(style="craft")=>{
+    if(!wsResult||wsAiImgBusy)return;
     setWsVisualErr("");
     setWsAiImgBusy(true);
-    const subj=String(wsResult.topic||wsResult.title||"lavoretto scuola primaria").trim();
-    const prompt=style==="coloring"
-      ? `simple black and white coloring page outline for primary school children, thick clean black lines, pure white background, no shading, printable worksheet: ${subj}`
-      : `finished handmade paper craft project on a wooden school desk, primary school children art workshop, bright natural daylight, clear step by step craft model: ${subj}`;
-    const seed=Math.floor(Math.random()*100000);
-    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=576&nologo=true&seed=${seed}`;
-    setWsAiImgLabel(style==="coloring"?`Disegno da colorare · ${subj}`:`Anteprima lavoretto · ${subj}`);
-    setWsAiImgUrl(url);
+    setWsAiImgUrl("");
+    try{
+      const subj=String(wsResult.topic||wsResult.title||"Laboratorio pratico").trim();
+      const snippet=String(wsResult.content||"").slice(0,900);
+      const isColoring=style==="coloring";
+      const topicPrompt=isColoring
+        ? `Crea UNA tavola da colorare in BIANCO E NERO (sfondo #ffffff, SOLO contorni neri spessi e puliti, nessuna campitura grigia o colorata) con un grande disegno SVG vettoriale ad alta definizione perfettamente attinente a questo laboratorio: "${subj}". Contesto del laboratorio: ${snippet}. Niente bottoni, niente testi lunghi, solo il titolo breve in alto e il disegno SVG centrato pronto da stampare e colorare.`
+        : `Crea UN'ANTEPRIMA VISIVA A COLORI chiara e curata del lavoretto finito visto sul banco di scuola, disegnata con un grande SVG vettoriale dettagliato a colori (sfondo chiaro, etichette brevi con frecce sui materiali e sulle parti assemblate) perfettamente attinente a questo laboratorio: "${subj}". Contesto del laboratorio: ${snippet}. Niente bottoni o animazioni complesse, solo l'illustrazione del manufatto finito pronta da mostrare ai bambini.`;
+      const resp=await apiFetch("/api/generate-simulation",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          subject:"Arte e Immagine",
+          topic:topicPrompt,
+          goal:isColoring?`Disegno da colorare B/N per ${subj}`:`Anteprima visiva del lavoretto finito per ${subj}`,
+          schoolOrder:wsResult.schoolOrder||"Scuola primaria"
+        })
+      });
+      const d=await resp.json().catch(()=>({}));
+      if(!resp.ok||!d.html)throw new Error(d.error||"Generazione anteprima visiva non riuscita.");
+      setWsAiImgLabel(isColoring?`Disegno da colorare (B/N) · ${subj}`:`Anteprima lavoretto · ${subj}`);
+      setWsAiImgUrl(d.html);
+      notify(isColoring?"Disegno da colorare pronto!":"Anteprima visiva del lavoretto pronta!");
+    }catch(e){
+      setWsVisualErr(e.message||"Impossibile generare l'anteprima visiva.");
+    }finally{setWsAiImgBusy(false);}
   };
   const generateWsSvgTemplate=async()=>{
     if(!wsResult||wsSvgBusy)return;
     setWsSvgBusy(true);setWsVisualErr("");setWsSvgHtml("");
     try{
       const subj=String(wsResult.topic||wsResult.title||"Laboratorio pratico").trim();
+      const snippet=String(wsResult.content||"").slice(0,900);
       const resp=await apiFetch("/api/generate-simulation",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
           subject:"Arte e Tecnologia",
-          topic:`Crea UNA scheda stampabile in bianco e nero (sfondo #ffffff, linee nere nitide) con 2 grandi disegni SVG vettoriali per il laboratorio "${subj}": 1) Schema costruttivo con linee continue di taglio e linee tratteggiate di piega e misure chiare; 2) Sagome pronte da ritagliare e colorare per bambini di scuola primaria. Niente animazioni, niente bottoni complessi, solo grafica SVG pulita ad alto contrasto pronta per la stampa A4.`,
+          topic:`Crea UNA scheda stampabile in bianco e nero (sfondo #ffffff, linee nere nitide) con 2 grandi disegni SVG vettoriali perfettamente coerenti con questo laboratorio "${subj}" (${snippet}): 1) Schema costruttivo con linee continue di taglio, linee tratteggiate di piega e misure; 2) Sagome pronte da ritagliare per bambini di scuola primaria. Niente animazioni o bottoni, solo grafica SVG pulita pronta per la stampa A4.`,
           goal:`Cartamodello e schema visivo stampabile per ${subj}`,
           schoolOrder:wsResult.schoolOrder||"Scuola primaria"
         })
@@ -3106,19 +3124,23 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       setWsVisualErr(e.message||"Impossibile generare lo schema SVG.");
     }finally{setWsSvgBusy(false);}
   };
-  const attachWsSvgToPdf=()=>{
-    if(!wsSvgHtml||!wsResult)return;
-    const match=wsSvgHtml.match(/<svg[\s\S]*?<\/svg>/i);
-    if(!match){
+  const attachWsSvgToPdf=(htmlSource=wsSvgHtml,customName="")=>{
+    if(!htmlSource||!wsResult)return;
+    const matches=htmlSource.match(/<svg[\s\S]*?<\/svg>/gi)||[];
+    if(!matches.length){
       const w=window.open("","_blank");
-      if(w){w.document.write(wsSvgHtml);w.document.close();w.onload=()=>w.print();}
+      if(w){w.document.write(htmlSource);w.document.close();w.onload=()=>w.print();}
       return;
     }
-    let svgCode=match[0];
-    if(!/xmlns=/.test(svgCode))svgCode=svgCode.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
-    const dataUrl="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgCode);
-    setWsResult(r=>({...r,supportMaps:[...(r.supportMaps||[]),{name:`Schema e Sagome · ${r.title}`,type:"image/svg+xml",dataUrl}]}));
-    notify("Schema SVG allegato al PDF del laboratorio!");
+    const items=matches.map((raw,idx)=>{
+      let svgCode=raw;
+      if(!/xmlns=/.test(svgCode))svgCode=svgCode.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+      const dataUrl="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgCode);
+      const base=customName||`Schema e Sagome · ${wsResult.title}`;
+      return {name:matches.length>1?`${base} (${idx+1})`:base,type:"image/svg+xml",dataUrl};
+    });
+    setWsResult(r=>({...r,supportMaps:[...(r.supportMaps||[]),...items]}));
+    notify("Tavola visiva allegata al PDF del laboratorio!");
   };
   const searchWsWebImages=async()=>{
     const q=String(wsWebQuery||wsResult?.topic||wsResult?.title||"").trim();
@@ -4209,8 +4231,8 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   </div>
   <div style={{padding:14,borderRadius:14,background:"#f8fbff",border:"1.5px solid #93c5fd",display:"grid",gap:12}}>
     <div>
-      <b style={{color:"#17365d",fontSize:14.5}}>🎨 Anteprima visiva, Cartamodelli e Immagini (tutto a 0 € · scegli cosa usare)</b>
-      <div style={{fontSize:12.5,color:"#475569",marginTop:2}}>Visualizza subito cosa devono realizzare i bambini, genera sagome SVG da ritagliare oppure cerca immagini reali in rete. Tutto ciò che alleghi finisce automaticamente nel PDF pronto da stampare.</div>
+      <b style={{color:"#17365d",fontSize:14.5}}>🎨 Anteprima visiva, Cartamodelli e Immagini</b>
+      <div style={{fontSize:12.5,color:"#475569",marginTop:2}}>Visualizza subito cosa devono realizzare i bambini, genera sagome da ritagliare oppure cerca immagini reali in rete. Tutto ciò che alleghi finisce automaticamente nel PDF pronto da stampare.</div>
     </div>
     <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
       <button type="button" className={wsVisualTab==="ai_img"?"small-primary":"secondary"} style={{fontSize:12.5}} onClick={()=>setWsVisualTab("ai_img")}>✨ 1. Anteprima AI (Lavoretto / B&N)</button>
@@ -4220,15 +4242,14 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     {wsVisualErr&&<p role="alert" style={{margin:0,fontSize:12.5,color:"#b42318",background:"#fff1f0",padding:"8px 10px",borderRadius:8}}>{wsVisualErr}</p>}
     {wsVisualTab==="ai_img"&&<div style={{display:"grid",gap:10,padding:12,borderRadius:10,background:"#fff",border:"1px solid #dbeafe"}}>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        <button type="button" className="primary" style={{fontSize:13}} onClick={()=>generateWsAiImage("craft")}>🖼️ Genera anteprima lavoretto finito</button>
-        <button type="button" className="secondary" style={{fontSize:13}} onClick={()=>generateWsAiImage("coloring")}>🖍️ Genera disegno da colorare (B/N)</button>
+        <button type="button" className="primary" style={{fontSize:13}} disabled={wsAiImgBusy} onClick={()=>generateWsAiImage("craft")}>{wsAiImgBusy?"⏳ Generazione in corso…":"🖼️ Genera anteprima lavoretto finito"}</button>
+        <button type="button" className="secondary" style={{fontSize:13}} disabled={wsAiImgBusy} onClick={()=>generateWsAiImage("coloring")}>{wsAiImgBusy?"⏳ Generazione in corso…":"🖍️ Genera disegno da colorare (B/N)"}</button>
       </div>
       {wsAiImgUrl&&<div style={{display:"grid",gap:8}}>
-        {wsAiImgBusy&&<small style={{color:"#1d4ed8",fontWeight:700}}>⏳ Generazione immagine in corso (qualche secondo)…</small>}
-        <img src={wsAiImgUrl} alt={wsAiImgLabel} onLoad={()=>setWsAiImgBusy(false)} onError={()=>{setWsAiImgBusy(false);setWsVisualErr("L'immagine AI ha impiegato troppo tempo: riprova cliccando di nuovo il pulsante.");}} style={{maxWidth:"100%",maxHeight:340,objectFit:"contain",borderRadius:10,border:"1px solid #cbd5e1",background:"#f8fafc"}}/>
+        <iframe title={wsAiImgLabel||"Anteprima visiva"} srcDoc={wsAiImgUrl} style={{width:"100%",height:360,border:"1px solid #cbd5e1",borderRadius:10,background:"#fff"}}/>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <button type="button" className="small-primary" onClick={()=>attachWsVisualToPdf(wsAiImgLabel||wsResult.title,wsAiImgUrl,"image/jpeg")}>+ Allega questa immagine al PDF</button>
-          <a className="secondary" style={{textDecoration:"none",fontSize:12.5,display:"inline-flex",alignItems:"center"}} href={wsAiImgUrl} target="_blank" rel="noreferrer">Apri a schermo intero</a>
+          <button type="button" className="small-primary" onClick={()=>attachWsSvgToPdf(wsAiImgUrl,wsAiImgLabel||wsResult.title)}>+ Allega questa tavola al PDF</button>
+          <button type="button" className="secondary" onClick={()=>{const w=window.open("","_blank");if(w){w.document.write(wsAiImgUrl);w.document.close();w.onload=()=>w.print();}}}>🖨️ Stampa solo questa tavola</button>
         </div>
       </div>}
     </div>}
@@ -4236,7 +4257,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
         <button type="button" className="primary" style={{fontSize:13}} disabled={wsSvgBusy} onClick={generateWsSvgTemplate}>{wsSvgBusy?"⏳ Disegno lo schema e le sagome SVG…":"📐 Genera Schema di taglio + Sagome SVG (AI)"}</button>
         {wsSvgHtml&&<>
-          <button type="button" className="small-primary" onClick={attachWsSvgToPdf}>+ Allega al PDF del laboratorio</button>
+          <button type="button" className="small-primary" onClick={()=>attachWsSvgToPdf(wsSvgHtml,`Schema e Sagome · ${wsResult.title}`)}>+ Allega al PDF del laboratorio</button>
           <button type="button" className="secondary" onClick={()=>{const w=window.open("","_blank");if(w){w.document.write(wsSvgHtml);w.document.close();w.onload=()=>w.print();}}}>🖨️ Stampa solo cartamodello</button>
         </>}
       </div>
