@@ -34,10 +34,10 @@ async function apiFetch(path, options = {}) {
 
 const copy = {
   it: {
-    subtitle:"ImparaPlay • apprendere in modo personale", dashboard:"Panoramica", students:"Studenti", materials:"Materiali", lab:"Laboratorio AI", games:"Giochi", special:"Percorsi speciali", reports:"Progressi", settings:"Impostazioni", teacher:"Area docente", student:"Area studente", welcome:"Buongiorno, docente", intro:"Progetta attività accessibili, osserva i progressi e adatta il percorso.", activeStudents:"Profili didattici", pending:"Da approvare", assigned:"Attività assegnate", completion:"Completamento medio", quick:"Azioni rapide", newProfile:"Nuovo profilo", create:"Crea attività", viewStudents:"Gestisci studenti", recent:"Attività recenti", awaiting:"In attesa di approvazione", approved:"Approvata", draft:"Bozza", start:"Apri attività", profileTitle:"Profilo didattico", profileIntro:"Descrivi ciò che facilita l'apprendimento. Non inserire diagnosi, PEI o dati sanitari.", studentName:"Nome o codice interno", comprehension:"Comprensione", reading:"Lettura", communication:"Comunicazione", attention:"Attenzione", response:"Modalità di risposta", language:"Lingua di supporto", short:"Consegne brevi", images:"Supporto immagini", audio:"Supporto audio", two:"Scelta tra 2 alternative", save:"Salva profilo", cancel:"Annulla", generator:"Crea un'attività", topic:"Argomento", goal:"Obiettivo didattico", type:"Tipo di attività", quiz:"Quiz", memory:"Memory", sequence:"Sequenze", generate:"Genera bozza", review:"Rivedi e approva", approve:"Approva attività", studentArea:"Le mie attività", points:"Punti", question:"Domanda", next:"Continua", finish:"Termina", correct:"Ottimo!", tryAgain:"Riprova: ecco un piccolo aiuto.", back:"Torna alla panoramica", demo:"", privacy:"Profili, classi e attività sono salvati nel workspace cloud personale del docente e sincronizzati tra i suoi dispositivi. Non inserire diagnosi, PEI o dati sanitari.", noStudents:"Ancora nessun profilo", noActivities:"Nessuna attività disponibile", choose:"Seleziona", simple:"Semplice", supported:"Con immagini e aiuti", autonomous:"Autonoma", profileSaved:"Profilo salvato nel workspace personale del docente.", generated:"Bozza generata. Controllala prima di assegnarla.", approvedMsg:"Attività approvata e disponibile nell'area studente.", studentView:"Passa all'area studente", teacherView:"Torna all'area docente", languageLabel:"Lingua", activityTitle:"Gli animali e il loro ambiente", sampleGoal:"Associare un animale al suo ambiente", sampleQ:"Dove vive il pesce?", forest:"Nel bosco", water:"Nell'acqua", desert:"Nel deserto", profileCount:"profili", activityCount:"attività", noDiagnosis:"Nessuna diagnosi richiesta"
+    subtitle:"ImparaPlay • apprendere in modo personale", dashboard:"Panoramica", students:"Studenti", materials:"Materiali", lab:"Laboratorio AI", games:"Giochi", special:"Percorsi speciali", reports:"Progressi", settings:"Impostazioni", teacher:"Area docente", student:"Area studente", welcome:"Benvenuto, docente", intro:"Progetta attività accessibili, osserva i progressi e adatta il percorso.", activeStudents:"Profili didattici", pending:"Da approvare", assigned:"Attività assegnate", completion:"Completamento medio", quick:"Azioni rapide", newProfile:"Nuovo profilo", create:"Crea attività", viewStudents:"Gestisci studenti", recent:"Attività recenti", awaiting:"In attesa di approvazione", approved:"Approvata", draft:"Bozza", start:"Apri attività", profileTitle:"Profilo didattico", profileIntro:"Descrivi ciò che facilita l'apprendimento. Non inserire diagnosi, PEI o dati sanitari.", studentName:"Nome o codice interno", comprehension:"Comprensione", reading:"Lettura", communication:"Comunicazione", attention:"Attenzione", response:"Modalità di risposta", language:"Lingua di supporto", short:"Consegne brevi", images:"Supporto immagini", audio:"Supporto audio", two:"Scelta tra 2 alternative", save:"Salva profilo", cancel:"Annulla", generator:"Crea un'attività", topic:"Argomento", goal:"Obiettivo didattico", type:"Tipo di attività", quiz:"Quiz", memory:"Memory", sequence:"Sequenze", generate:"Genera bozza", review:"Rivedi e approva", approve:"Approva attività", studentArea:"Le mie attività", points:"Punti", question:"Domanda", next:"Continua", finish:"Termina", correct:"Ottimo!", tryAgain:"Riprova: ecco un piccolo aiuto.", back:"Torna alla panoramica", demo:"", privacy:"Profili, classi e attività sono salvati nel workspace cloud personale del docente e sincronizzati tra i suoi dispositivi. Non inserire diagnosi, PEI o dati sanitari.", noStudents:"Ancora nessun profilo", noActivities:"Nessuna attività disponibile", choose:"Seleziona", simple:"Semplice", supported:"Con immagini e aiuti", autonomous:"Autonoma", profileSaved:"Profilo salvato nel workspace personale del docente.", generated:"Bozza generata. Controllala prima di assegnarla.", approvedMsg:"Attività approvata e disponibile nell'area studente.", studentView:"Passa all'area studente", teacherView:"Torna all'area docente", languageLabel:"Lingua", activityTitle:"Gli animali e il loro ambiente", sampleGoal:"Associare un animale al suo ambiente", sampleQ:"Dove vive il pesce?", forest:"Nel bosco", water:"Nell'acqua", desert:"Nel deserto", profileCount:"profili", activityCount:"attività", noDiagnosis:"Nessuna diagnosi richiesta"
   },
   en: {
-    subtitle:"ImparaPlay • learning your way", dashboard:"Overview", students:"Students", materials:"Materials", lab:"AI Lab", games:"Games", special:"Special pathways", reports:"Progress", settings:"Settings", teacher:"Teacher area", student:"Student area", welcome:"Good morning, teacher", intro:"Create accessible activities, observe progress and adapt learning.", activeStudents:"Learning profiles", pending:"To approve", assigned:"Assigned activities", completion:"Average completion", quick:"Quick actions", newProfile:"New profile", create:"Create activity", viewStudents:"Manage students", recent:"Recent activities", awaiting:"Awaiting approval", approved:"Approved", draft:"Draft", start:"Open activity", profileTitle:"Learning profile", profileIntro:"Describe what supports learning. Do not enter diagnoses, IEPs or health data.", studentName:"Name or internal code", comprehension:"Comprehension", reading:"Reading", communication:"Communication", attention:"Attention", response:"Response mode", language:"Support language", short:"Short instructions", images:"Image support", audio:"Audio support", two:"Choose between 2 options", save:"Save profile", cancel:"Cancel", generator:"Create an activity", topic:"Topic", goal:"Learning goal", type:"Activity type", quiz:"Quiz", memory:"Memory", sequence:"Sequences", generate:"Generate draft", review:"Review and approve", approve:"Approve activity", studentArea:"My activities", points:"Points", question:"Question", next:"Continue", finish:"Finish", correct:"Great!", tryAgain:"Try again: here's a little help.", back:"Back to overview", demo:"", privacy:"Profiles, classes and activities are saved in the teacher’s private cloud workspace and synchronized across their devices. Do not enter diagnoses, IEPs or health data.", noStudents:"No profiles yet", noActivities:"No activities available", choose:"Select", simple:"Simple", supported:"With images and hints", autonomous:"Independent", profileSaved:"Profile saved in the teacher’s private workspace.", generated:"Draft generated. Review it before assigning.", approvedMsg:"Activity approved and available in the student area.", studentView:"Switch to student area", teacherView:"Back to teacher area", languageLabel:"Language", activityTitle:"Animals and their habitats", sampleGoal:"Match an animal to its habitat", sampleQ:"Where does a fish live?", forest:"In the forest", water:"In the water", desert:"In the desert", profileCount:"profiles", activityCount:"activities", noDiagnosis:"No diagnosis required"
+    subtitle:"ImparaPlay • learning your way", dashboard:"Overview", students:"Students", materials:"Materials", lab:"AI Lab", games:"Games", special:"Special pathways", reports:"Progress", settings:"Settings", teacher:"Teacher area", student:"Student area", welcome:"Welcome, teacher", intro:"Create accessible activities, observe progress and adapt learning.", activeStudents:"Learning profiles", pending:"To approve", assigned:"Assigned activities", completion:"Average completion", quick:"Quick actions", newProfile:"New profile", create:"Create activity", viewStudents:"Manage students", recent:"Recent activities", awaiting:"Awaiting approval", approved:"Approved", draft:"Draft", start:"Open activity", profileTitle:"Learning profile", profileIntro:"Describe what supports learning. Do not enter diagnoses, IEPs or health data.", studentName:"Name or internal code", comprehension:"Comprehension", reading:"Reading", communication:"Communication", attention:"Attention", response:"Response mode", language:"Support language", short:"Short instructions", images:"Image support", audio:"Audio support", two:"Choose between 2 options", save:"Save profile", cancel:"Cancel", generator:"Create an activity", topic:"Topic", goal:"Learning goal", type:"Activity type", quiz:"Quiz", memory:"Memory", sequence:"Sequences", generate:"Generate draft", review:"Review and approve", approve:"Approve activity", studentArea:"My activities", points:"Points", question:"Question", next:"Continue", finish:"Finish", correct:"Great!", tryAgain:"Try again: here's a little help.", back:"Back to overview", demo:"", privacy:"Profiles, classes and activities are saved in the teacher’s private cloud workspace and synchronized across their devices. Do not enter diagnoses, IEPs or health data.", noStudents:"No profiles yet", noActivities:"No activities available", choose:"Select", simple:"Simple", supported:"With images and hints", autonomous:"Independent", profileSaved:"Profile saved in the teacher’s private workspace.", generated:"Draft generated. Review it before assigning.", approvedMsg:"Activity approved and available in the student area.", studentView:"Switch to student area", teacherView:"Back to teacher area", languageLabel:"Language", activityTitle:"Animals and their habitats", sampleGoal:"Match an animal to its habitat", sampleQ:"Where does a fish live?", forest:"In the forest", water:"In the water", desert:"In the desert", profileCount:"profiles", activityCount:"activities", noDiagnosis:"No diagnosis required"
   },
   ar: {
     subtitle:"إيمبارابلاي • تعلّم بطريقتك", dashboard:"نظرة عامة", students:"الطلاب", materials:"المواد", lab:"مختبر الذكاء الاصطناعي", games:"الألعاب", special:"مسارات خاصة", reports:"التقدم", settings:"الإعدادات", teacher:"مساحة المعلم", student:"مساحة الطالب", welcome:"مرحباً أيها المعلم", intro:"أنشئ أنشطة ميسّرة، وتابع التقدم، وكيّف مسار التعلم.", activeStudents:"الملفات التعليمية", pending:"بانتظار الموافقة", assigned:"الأنشطة المعيّنة", completion:"متوسط الإنجاز", quick:"إجراءات سريعة", newProfile:"ملف جديد", create:"إنشاء نشاط", viewStudents:"إدارة الطلاب", recent:"الأنشطة الأخيرة", awaiting:"بانتظار الموافقة", approved:"تمت الموافقة", draft:"مسودة", start:"افتح النشاط", profileTitle:"الملف التعليمي", profileIntro:"صف ما يساعد على التعلم. لا تُدخل التشخيصات أو الخطط الفردية أو البيانات الصحية.", studentName:"اسم مستعار أو رمز داخلي", comprehension:"الفهم", reading:"القراءة", communication:"التواصل", attention:"الانتباه", response:"طريقة الإجابة", language:"لغة الدعم", short:"تعليمات قصيرة", images:"دعم بالصور", audio:"دعم صوتي", two:"الاختيار بين إجابتين", save:"حفظ الملف", cancel:"إلغاء", generator:"إنشاء نشاط", topic:"الموضوع", goal:"هدف التعلم", type:"نوع النشاط", quiz:"اختبار", memory:"لعبة الذاكرة", sequence:"تسلسل", generate:"إنشاء مسودة", review:"مراجعة وموافقة", approve:"الموافقة على النشاط", studentArea:"أنشطتي", points:"النقاط", question:"السؤال", next:"متابعة", finish:"إنهاء", correct:"أحسنت!", tryAgain:"حاول مرة أخرى: إليك مساعدة صغيرة.", back:"العودة إلى النظرة العامة", demo:"", privacy:"تُحفظ الملفات التعليمية والفصول والأنشطة في مساحة المعلم السحابية الخاصة وتتم مزامنتها بين أجهزته. لا تُدخل التشخيصات أو الخطط الفردية أو البيانات الصحية.", noStudents:"لا توجد ملفات بعد", noActivities:"لا توجد أنشطة", choose:"اختر", simple:"بسيط", supported:"مع صور ومساعدة", autonomous:"مستقل", profileSaved:"تم حفظ الملف في مساحة المعلم الخاصة.", generated:"تم إنشاء المسودة. راجعها قبل تعيينها.", approvedMsg:"تمت الموافقة على النشاط وأصبح متاحاً للطالب.", studentView:"الانتقال إلى مساحة الطالب", teacherView:"العودة إلى مساحة المعلم", languageLabel:"اللغة", activityTitle:"الحيوانات وبيئاتها", sampleGoal:"ربط الحيوان ببيئته", sampleQ:"أين تعيش السمكة؟", forest:"في الغابة", water:"في الماء", desert:"في الصحراء", profileCount:"ملفات", activityCount:"أنشطة", noDiagnosis:"لا حاجة إلى تشخيص"
@@ -950,6 +950,111 @@ function PageTitle({title,desc,action}){
 }
 function Empty({text}){
   return <div className="empty" style={{display:"grid",justifyItems:"center",gap:8,padding:28,textAlign:"center",color:"#64748b",border:"1px dashed #cbd5e1",borderRadius:14}}><Gamepad2 size={28}/><p>{text}</p></div>;
+}
+
+
+function LiveLessonDesigner({draft,editing=false,onChange,onSave,onSaveAndLaunch,onCancel,notify}){
+  const steps=Array.isArray(draft?.lessonPlan)?draft.lessonPlan:[];
+  const updateStep=(idx,patch)=>{
+    const next=steps.map((s,i)=>i===idx?{...s,...patch}:s);
+    onChange({...draft,lessonPlan:next});
+  };
+  const removeStep=(idx)=>{
+    const next=steps.filter((_,i)=>i!==idx);
+    onChange({...draft,lessonPlan:next});
+  };
+  const moveStep=(idx,dir)=>{
+    const target=idx+dir;
+    if(target<0||target>=steps.length)return;
+    const next=[...steps];
+    [next[idx],next[target]]=[next[target],next[idx]];
+    onChange({...draft,lessonPlan:next});
+  };
+  const addStep=(type)=>{
+    const id=`step-${Date.now()}-${Math.floor(Math.random()*1000)}`;
+    const newStep=type==="feedback"
+      ? {id,type:"feedback",title:`Feedback ${steps.length+1}`,content:"",slides:[],externalUrl:"",externalType:"",durationMinutes:3,questions:[{question:"Nuova domanda di verifica",options:["Opzione A","Opzione B","Opzione C","Opzione D"],correctIndex:0,explanation:""}]}
+      : {id,type:"lesson",title:`Micro-spiegazione ${steps.length+1}`,content:"",slides:[],externalUrl:"",externalType:"",durationMinutes:5,questions:[]};
+    onChange({...draft,lessonPlan:[...steps,newStep]});
+  };
+  const updateQuestion=(stepIdx,qIdx,patch)=>{
+    const step=steps[stepIdx];
+    const qs=(step.questions||[]).map((q,i)=>i===qIdx?{...q,...patch}:q);
+    updateStep(stepIdx,{questions:qs});
+  };
+  const addQuestion=(stepIdx)=>{
+    const step=steps[stepIdx];
+    const qs=[...(step.questions||[]),{question:"Nuova domanda",options:["Opzione A","Opzione B","Opzione C","Opzione D"],correctIndex:0,explanation:""}];
+    updateStep(stepIdx,{questions:qs});
+  };
+  const removeQuestion=(stepIdx,qIdx)=>{
+    const step=steps[stepIdx];
+    const qs=(step.questions||[]).filter((_,i)=>i!==qIdx);
+    updateStep(stepIdx,{questions:qs});
+  };
+  const totalMin=steps.reduce((n,s)=>n+(Number(s.durationMinutes)||3),0);
+  return <section className="settings-card" style={{display:"grid",gap:16,marginBottom:18,border:"1.5px solid #93c5fd",background:"#f8fbff"}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+      <div>
+        <span className="tag">{editing?"MODIFICA LEZIONE LIVE":"BOZZA LEZIONE LIVE PRONTA"} · {steps.length} tappe · {totalMin} min</span>
+        <h2 style={{margin:"6px 0 0"}}>{draft?.title||"Nuova Lezione Live"}</h2>
+      </div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <button type="button" className="secondary" onClick={onCancel}>Annulla</button>
+        <button type="button" className="secondary" onClick={onSave}>💾 Salva Lezione Live</button>
+        <button type="button" className="primary" onClick={onSaveAndLaunch}>▶ Salva e Avvia alla LIM</button>
+      </div>
+    </div>
+    <div className="form-grid">
+      <label className="field"><span>Titolo Lezione Live</span><input value={draft?.title||""} onChange={e=>onChange({...draft,title:e.target.value})}/></label>
+      <label className="field"><span>Modalità</span><select value={draft?.liveMode||"lesson"} onChange={e=>onChange({...draft,liveMode:e.target.value})}><option value="lesson">Lezione Live (spiegazioni + feedback QR)</option><option value="escape_room">Escape Room a tappe</option></select></label>
+    </div>
+    <div style={{display:"grid",gap:12}}>
+      {steps.map((step,idx)=><div key={step.id||idx} style={{padding:14,borderRadius:12,background:"#fff",border:"1px solid #cbd5e1",display:"grid",gap:10}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <span className="tag" style={{background:step.type==="feedback"?"#fef3c7":"#dbeafe",color:step.type==="feedback"?"#92400e":"#1e40af"}}>{idx+1}. {step.type==="feedback"?"FEEDBACK / QUIZ":"MICRO-SPIEGAZIONE"}</span>
+          </div>
+          <div style={{display:"flex",gap:6}}>
+            <button type="button" className="secondary" style={{padding:"4px 8px",fontSize:12}} disabled={idx===0} onClick={()=>moveStep(idx,-1)}>↑</button>
+            <button type="button" className="secondary" style={{padding:"4px 8px",fontSize:12}} disabled={idx===steps.length-1} onClick={()=>moveStep(idx,1)}>↓</button>
+            <button type="button" className="secondary" style={{padding:"4px 8px",fontSize:12,color:"#b42318",borderColor:"#f2b8b5"}} onClick={()=>removeStep(idx)}>Elimina tappa</button>
+          </div>
+        </div>
+        <div className="form-grid">
+          <label className="field"><span>Titolo tappa</span><input value={step.title||""} onChange={e=>updateStep(idx,{title:e.target.value})}/></label>
+          <label className="field"><span>Tipo tappa</span><select value={step.type||"lesson"} onChange={e=>updateStep(idx,{type:e.target.value})}><option value="lesson">Micro-spiegazione / Slide</option><option value="feedback">Feedback immediato / Sfida QR</option></select></label>
+          <label className="field"><span>Durata (minuti)</span><input type="number" min="1" max="60" value={step.durationMinutes??3} onChange={e=>updateStep(idx,{durationMinutes:Math.max(1,Number(e.target.value)||1)})}/></label>
+          <label className="field"><span>Link esterno (Canva / PowerPoint / Genially / PDF · facoltativo)</span><input type="url" value={step.externalUrl||""} onChange={e=>updateStep(idx,{externalUrl:e.target.value})} placeholder="https://www.canva.com/... oppure https://view.genially.com/..."/></label>
+        </div>
+        <label className="field"><span>Testo / Spiegazione o consegna della tappa</span><textarea rows={3} value={step.content||""} onChange={e=>updateStep(idx,{content:e.target.value})}/></label>
+        {step.type==="feedback"&&<div style={{display:"grid",gap:10,padding:10,borderRadius:10,background:"#f8fafc",border:"1px solid #e2e8f0"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+            <b style={{fontSize:13}}>Domande di feedback ({(step.questions||[]).length})</b>
+            <button type="button" className="secondary" style={{fontSize:12,padding:"5px 10px"}} onClick={()=>addQuestion(idx)}>+ Aggiungi domanda</button>
+          </div>
+          {(step.questions||[]).map((q,qi)=><div key={qi} style={{padding:10,borderRadius:8,background:"#fff",border:"1px solid #e2e8f0",display:"grid",gap:8}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+              <b style={{fontSize:12.5}}>Domanda {qi+1}</b>
+              <button type="button" className="secondary" style={{fontSize:11,padding:"3px 7px",color:"#b42318"}} onClick={()=>removeQuestion(idx,qi)}>Rimuovi</button>
+            </div>
+            <input value={q.question||q.q||""} onChange={e=>updateQuestion(idx,qi,{question:e.target.value})} placeholder="Testo della domanda"/>
+            <div style={{display:"grid",gap:6}}>
+              {(q.options||["","","",""]).map((opt,oi)=><div key={oi} style={{display:"flex",alignItems:"center",gap:8}}>
+                <input type="radio" name={`live-q-${idx}-${qi}`} checked={Number(q.correctIndex)===oi} onChange={()=>updateQuestion(idx,qi,{correctIndex:oi})} title="Segna come risposta corretta"/>
+                <input style={{flex:1}} value={opt} onChange={e=>{const nextOpts=[...(q.options||["","","",""])];nextOpts[oi]=e.target.value;updateQuestion(idx,qi,{options:nextOpts});}} placeholder={`Opzione ${String.fromCharCode(65+oi)}`}/>
+              </div>)}
+            </div>
+            <input value={q.explanation||""} onChange={e=>updateQuestion(idx,qi,{explanation:e.target.value})} placeholder="Spiegazione breve (facoltativa)"/>
+          </div>)}
+        </div>}
+      </div>)}
+    </div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button type="button" className="secondary" onClick={()=>addStep("lesson")}>+ Aggiungi micro-spiegazione</button>
+      <button type="button" className="secondary" onClick={()=>addStep("feedback")}>+ Aggiungi tappa feedback / quiz</button>
+    </div>
+  </section>;
 }
 
 function LiveLessonPlayer({activity,webcamPrefs={}}) {
@@ -4077,7 +4182,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
 </div>}</div>}<label className="lang-select"><Globe2 size={16}/><select value={lang} onChange={e=>setLang(e.target.value)} aria-label={t.languageLabel}><option value="it">Italiano</option><option value="en">English</option><option value="ar">العربية</option></select></label>{teacherAccess.authorized&&<span style={{fontSize:13,fontWeight:700,color:"#334155",maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={teacherAccess.displayName||teacherAccess.email}>{teacherAccess.displayName||teacherAccess.email?.split("@")[0]||"Docente"}</span>}<div className="avatar" title={teacherAccess.displayName||teacherAccess.email||"Profilo docente"} aria-label={`Profilo ${teacherAccess.displayName||teacherAccess.email||"docente"}`}>{String(teacherAccess.displayName||teacherAccess.email||"D").trim().charAt(0).toLocaleUpperCase("it-IT")}</div></div></header>
       {appUpdateReady&&<div style={{margin:"10px 12px 0",padding:"10px 14px",borderRadius:12,background:"#0f766e",color:"#fff",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",fontSize:13,fontWeight:700}}><span>✨ È disponibile una nuova versione di ImparaPlay App!</span><button type="button" onClick={forceUpdateApp} disabled={appUpdating} style={{padding:"6px 12px",borderRadius:8,border:0,background:"#fff",color:"#0f766e",fontWeight:800,cursor:"pointer"}}>{appUpdating?"Aggiornamento…":"Aggiorna adesso"}</button></div>}
       <div className={`content ${["study","uda","workshops","special"].includes(view)?"study-full":view==="dashboard"?"dashboard-view":view==="live"?"live-full":""}`} style={(["study","classes","uda","workshops","special"].includes(view))?{width:"100%",maxWidth:"none",boxSizing:"border-box"}:undefined}>
-        {view==="dashboard"&&role==="teacher"&&<><div className="page-heading"><div><div className="eyebrow">TEACHER WORKSPACE</div><h1>{teacherAccess.displayName ? (lang==="it"?`Buongiorno, ${teacherAccess.displayName.trim().split(/\s+/)[0]}`:lang==="en"?`Good morning, ${teacherAccess.displayName.trim().split(/\s+/)[0]}`:`مرحباً، ${teacherAccess.displayName.trim().split(/\s+/)[0]}`) : t.welcome} <span className="wave">✦</span></h1><p>{t.intro}</p></div><button className="primary" onClick={()=>openGenerator("ai")}><Plus size={17}/>{t.create}</button></div>
+        {view==="dashboard"&&role==="teacher"&&<><div className="page-heading"><div><div className="eyebrow">TEACHER WORKSPACE</div><h1>{teacherAccess.displayName ? (lang==="it"?`Benvenuto, ${teacherAccess.displayName.trim().split(/\s+/)[0]}`:lang==="en"?`Welcome, ${teacherAccess.displayName.trim().split(/\s+/)[0]}`:`مرحباً، ${teacherAccess.displayName.trim().split(/\s+/)[0]}`) : t.welcome} <span className="wave">✦</span></h1><p>{t.intro}</p></div><button className="primary" onClick={()=>openGenerator("ai")}><Plus size={17}/>{t.create}</button></div>
           <div className="stats-grid"><Stat icon={Users} label="Studenti" value={profiles.length} color="blue"/><Stat icon={Clock} label="Da svolgere" value={dashboardPending.length} color="amber"/><Stat icon={ClipboardList} label="Da valutare" value={dashboardCompleted.length} color="violet"/><Stat icon={Activity} label="Completamento" value={`${dashboardCompletion}%`} color="green"/></div>
           {profiles.length===0&&classes.length===0&&<div className="placeholder-panel" style={{marginTop:16,textAlign:"left"}}><div className="placeholder-icon"><School size={28}/></div><h3>Benvenuto in ImparaPlay</h3><p>Il tuo spazio è pronto. Crea la prima classe e inserisci i profili degli studenti: non sono presenti alunni o classi dimostrativi.</p><div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:12}}><button className="primary" onClick={()=>setShowClassModal(true)}><Plus size={16}/> Crea la prima classe</button><button className="secondary" onClick={()=>openProfileCreator(false)}><Plus size={16}/> Aggiungi il primo studente</button></div></div>}
           <div className="settings-card" style={{marginTop:14,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><b>Account docente</b><div style={{fontSize:12,color:"#64748b"}}>{teacherAccess.email}</div></div><button className="secondary" onClick={()=>setView("settings")}>Gestisci account</button></div>
