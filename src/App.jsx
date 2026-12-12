@@ -244,6 +244,148 @@ const UDA_TASK_OPTIONS = [
   { id: "uda_laboratoriale", label: "UDA laboratoriale STEM / Pratica (learning by doing)", prompt: "Progetta una UDA laboratoriale basata su sperimentazione pratica, problem solving, sicurezza, lavoro di gruppo, prodotto finale concreto e rubrica di osservazione." }
 ];
 
+
+
+const UDA_SCHOOL_ORDERS = [
+  "Scuola dell’infanzia",
+  "Scuola primaria - classe 1ª",
+  "Scuola primaria - classe 2ª",
+  "Scuola primaria - classe 3ª",
+  "Scuola primaria - classe 4ª",
+  "Scuola primaria - classe 5ª",
+  "Scuola secondaria di primo grado - classe 1ª",
+  "Scuola secondaria di primo grado - classe 2ª",
+  "Scuola secondaria di primo grado - classe 3ª",
+  "Scuola secondaria di secondo grado - classe 1ª",
+  "Scuola secondaria di secondo grado - classe 2ª",
+  "Scuola secondaria di secondo grado - classe 3ª",
+  "Scuola secondaria di secondo grado - classe 4ª",
+  "Scuola secondaria di secondo grado - classe 5ª",
+  "Università / Formazione superiore"
+];
+
+function getUdaSubjectsForOrder(order = "") {
+  const o = String(order || "").toLowerCase();
+  if (o.includes("infanzia")) {
+    return [
+      "Il sé e l’altro",
+      "Il corpo e il movimento",
+      "Immagini, suoni, colori",
+      "I discorsi e le parole",
+      "La conoscenza del mondo",
+      "Educazione Civica",
+      "Autonomie / Inclusione"
+    ];
+  }
+  if (o.includes("primaria")) {
+    return [
+      "Italiano", "Matematica", "Scienze", "Storia", "Geografia",
+      "Inglese", "Tecnologia", "Arte e Immagine", "Musica",
+      "Educazione Fisica", "Educazione Civica", "Religione / Alternativa",
+      "Sostegno / Autonomie"
+    ];
+  }
+  if (o.includes("primo grado")) {
+    return [
+      "Italiano", "Storia", "Geografia", "Matematica", "Scienze",
+      "Inglese", "Seconda lingua comunitaria", "Tecnologia",
+      "Arte e Immagine", "Musica", "Educazione Fisica",
+      "Educazione Civica", "Religione / Alternativa", "Sostegno / Autonomie"
+    ];
+  }
+  if (o.includes("universit")) {
+    return [
+      "Area Umanistica e Letteraria", "Area STEM e Matematica", "Fisica e Ingegneria",
+      "Informatica e Tecnologie", "Scienze Giuridiche ed Economiche",
+      "Scienze della Formazione e Pedagogia", "Lingue e Traduzione",
+      "Scienze Biologiche e Chimiche"
+    ];
+  }
+  return [
+    "Italiano", "Storia", "Geografia", "Matematica", "Fisica", "Chimica",
+    "Scienze naturali / Biologia", "Inglese", "Seconda lingua straniera",
+    "Diritto ed Economia", "Informatica", "Elettrotecnica ed Elettronica",
+    "Meccanica / Tecnologie", "Filosofia", "Latino / Greco",
+    "Disegno e Storia dell’Arte", "Scienze Motorie", "Educazione Civica",
+    "Religione / Alternativa", "Sostegno / Autonomie"
+  ];
+}
+
+const PRACTICAL_WORKSHOP_PRESETS = [
+  {
+    id: "orto_classe",
+    badge: "PRIMARIA · SCIENZE",
+    title: "L'orto in classe: germinazione dei semi",
+    area: "Scienze e Natura",
+    schoolOrder: "Scuola primaria - classe 2ª",
+    duration: "60 minuti",
+    grouping: "Piccolo gruppo (3-4 alunni)",
+    materials: "Bicchieri trasparenti, cotone idrofilo, fagioli o lenticchie, acqua, etichette, matite colorate",
+    topic: "Osservare la germinazione di un seme e costruire un diario scientifico illustrato",
+    notes: "Prevedi fasi manipolative molto chiare, una scheda di osservazione settimanale con disegni e frasi brevi."
+  },
+  {
+    id: "mercatino_matematica",
+    badge: "PRIMARIA · MATEMATICA",
+    title: "Il mercatino della classe: prezzi e resto",
+    area: "Matematica pratica",
+    schoolOrder: "Scuola primaria - classe 3ª",
+    duration: "60 minuti",
+    grouping: "A coppie",
+    materials: "Banconote e monete didattiche di carta, cartellini prezzo, oggetti della classe o scatole vuote",
+    topic: "Comprare, vendere, sommare prezzi e calcolare il resto al mercatino della classe",
+    notes: "Alterna i ruoli di cliente e negoziante con problemi concreti graduali (entro 20 € e 50 €)."
+  },
+  {
+    id: "colori_collage",
+    badge: "PRIMARIA · ARTE",
+    title: "Laboratorio dei colori e collage creativo",
+    area: "Arte e Manipolazione",
+    schoolOrder: "Scuola primaria - classe 1ª",
+    duration: "45 minuti",
+    grouping: "Individuale",
+    materials: "Cartoncini, tempere (giallo, rosso, blu), pennelli, forbici a punta arrotondata, colla stick",
+    topic: "Scoprire i colori primari e secondari e realizzare un paesaggio a collage",
+    notes: "Includi indicazioni di sicurezza per forbici e colori, tempi di asciugatura e condivisione finale."
+  },
+  {
+    id: "coding_unplugged",
+    badge: "PRIMARIA · CODING",
+    title: "Coding senza schermo: percorsi con frecce",
+    area: "Coding Unplugged e Logica",
+    schoolOrder: "Scuola primaria - classe 3ª",
+    duration: "45 minuti",
+    grouping: "Piccolo gruppo (3-4 alunni)",
+    materials: "Nastro adesivo di carta per griglia a terra, carte freccia (avanti, destra, sinistra), ostacoli di carta",
+    topic: "Guidare un compagno-robot lungo un percorso a griglia usando istruzioni in sequenza",
+    notes: "Sviluppa orientamento spaziale, lavoro di squadra e correzione collaborativa degli errori (debugging)."
+  },
+  {
+    id: "riciclo_creativo",
+    badge: "PRIMARIA · ED. CIVICA",
+    title: "Riciclo creativo: costruiamo uno strumento o contenitore",
+    area: "Educazione Civica e Riciclo",
+    schoolOrder: "Scuola primaria - classe 4ª",
+    duration: "60 minuti",
+    grouping: "Piccolo gruppo (3-4 alunni)",
+    materials: "Rotoli di cartone, bottiglie di plastica pulite, legumi secchi, nastro colorato, pennarelli",
+    topic: "Dare nuova vita ai materiali di recupero costruendo un oggetto utile o uno strumento musicale",
+    notes: "Collega il laboratorio alla raccolta differenziata e alla cura dell'ambiente."
+  },
+  {
+    id: "merenda_autonomia",
+    badge: "PRIMARIA / AUTONOMIE",
+    title: "Prepariamo insieme una merenda sana",
+    area: "Cucina e Autonomie",
+    schoolOrder: "Scuola primaria - classe 5ª",
+    duration: "60 minuti",
+    grouping: "Piccolo gruppo (3-4 alunni)",
+    materials: "Frutta di stagione lavata, piatti di carta, coltelli di plastica sicuri, tovaglioli, scheda ricetta",
+    topic: "Seguire una ricetta passo-passo, rispettare le regole di igiene e preparare una macedonia",
+    notes: "Adatto anche alla programmazione differenziata: checklist visiva, sequenza numerata e collaborazione."
+  }
+];
+
 const EXERCISE_TYPE_OPTIONS = [
   { id: "misti", label: "Misti (scelta multipla, vero/falso e completamento)" },
   { id: "scelta_multipla", label: "Scelta multipla (4 opzioni)" },
@@ -1287,13 +1429,57 @@ export default function App(){
   const [isStandaloneApp,setIsStandaloneApp]=useState(()=>{
     try{return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;}catch{return false;}
   });
+  const [appUpdateReady,setAppUpdateReady]=useState(false);
+  const [appUpdating,setAppUpdating]=useState(false);
   useEffect(()=>{
     const onBeforeInstall=(e)=>{e.preventDefault();setInstallPromptEvent(e);};
     const onInstalled=()=>{setInstallPromptEvent(null);setIsStandaloneApp(true);};
     window.addEventListener("beforeinstallprompt",onBeforeInstall);
     window.addEventListener("appinstalled",onInstalled);
-    return()=>{window.removeEventListener("beforeinstallprompt",onBeforeInstall);window.removeEventListener("appinstalled",onInstalled);};
+    let swRef=null;
+    const onControllerChange=()=>{window.location.reload();};
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.addEventListener("controllerchange",onControllerChange);
+      navigator.serviceWorker.getRegistration().then(reg=>{
+        if(!reg)return;
+        swRef=reg;
+        if(reg.waiting)setAppUpdateReady(true);
+        reg.addEventListener("updatefound",()=>{
+          const nw=reg.installing;
+          if(!nw)return;
+          nw.addEventListener("statechange",()=>{
+            if(nw.state==="installed"&&navigator.serviceWorker.controller)setAppUpdateReady(true);
+          });
+        });
+        reg.update().catch(()=>{});
+      }).catch(()=>{});
+    }
+    const onVis=()=>{if(document.visibilityState==="visible"&&swRef)swRef.update().catch(()=>{});};
+    document.addEventListener("visibilitychange",onVis);
+    return()=>{
+      window.removeEventListener("beforeinstallprompt",onBeforeInstall);
+      window.removeEventListener("appinstalled",onInstalled);
+      document.removeEventListener("visibilitychange",onVis);
+      if("serviceWorker" in navigator)navigator.serviceWorker.removeEventListener("controllerchange",onControllerChange);
+    };
   },[]);
+  const forceUpdateApp=async()=>{
+    setAppUpdating(true);
+    try{
+      if("serviceWorker" in navigator){
+        const regs=await navigator.serviceWorker.getRegistrations();
+        for(const reg of regs){
+          await reg.update().catch(()=>{});
+          if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+        }
+      }
+      if("caches" in window){
+        const keys=await caches.keys();
+        await Promise.all(keys.map(k=>caches.delete(k)));
+      }
+    }catch{}
+    window.location.reload();
+  };
   const triggerInstallApp=async()=>{
     if(installPromptEvent){
       try{
@@ -1926,6 +2112,10 @@ export default function App(){
   const [udaAgentNotes,setUdaAgentNotes]=useState("");
   const [udaSourceMode,setUdaSourceMode]=useState("topic");
   const [udaTopic,setUdaTopic]=useState("");
+  const [udaScope,setUdaScope]=useState("interdisciplinare");
+  const [udaSingleSubject,setUdaSingleSubject]=useState("Italiano");
+  const [udaSelectedSubjects,setUdaSelectedSubjects]=useState(["Italiano","Storia","Educazione Civica"]);
+  const [udaCustomSubject,setUdaCustomSubject]=useState("");
   const [udaSubjects,setUdaSubjects]=useState("Italiano, Storia, Educazione Civica");
   const [udaHours,setUdaHours]=useState("8");
   const [udaFinalProduct,setUdaFinalProduct]=useState("");
@@ -1934,6 +2124,19 @@ export default function App(){
   const [udaBusy,setUdaBusy]=useState(false);
   const [udaError,setUdaError]=useState("");
   const [udaResult,setUdaResult]=useState(null);
+  const [wsTopic,setWsTopic]=useState("");
+  const [wsArea,setWsArea]=useState("Scienze e Natura");
+  const [wsSchoolOrder,setWsSchoolOrder]=useState("Scuola primaria - classe 3ª");
+  const [wsDuration,setWsDuration]=useState("60 minuti");
+  const [wsGrouping,setWsGrouping]=useState("Piccolo gruppo (3-4 alunni)");
+  const [wsStudentType,setWsStudentType]=useState("classe");
+  const [wsLanguage,setWsLanguage]=useState("it");
+  const [wsMaterials,setWsMaterials]=useState("");
+  const [wsNotes,setWsNotes]=useState("");
+  const [wsDocs,setWsDocs]=useState([]);
+  const [wsBusy,setWsBusy]=useState(false);
+  const [wsError,setWsError]=useState("");
+  const [wsResult,setWsResult]=useState(null);
   const [studySourceMode,setStudySourceMode]=useState("topic");
   const [studyCreationType,setStudyCreationType]=useState("");
   const [showStudyCreateChoice,setShowStudyCreateChoice]=useState(false);
@@ -2719,6 +2922,9 @@ export default function App(){
       setUdaAgentTask("uda_differenziata");
       setUdaSourceMode("topic");
       setUdaTopic(preset.topic);
+      setUdaScope("interdisciplinare");
+      setUdaSelectedSubjects(["Sostegno / Autonomie","Educazione Civica"]);
+      setUdaCustomSubject(preset.subject);
       setUdaSubjects(preset.subject);
       setUdaFinalProduct(preset.title);
       setUdaPrompt(preset.prompt);
@@ -2735,41 +2941,104 @@ export default function App(){
     }
   };
   const generateUda=async()=>{
-    if(udaSourceMode==="topic"&&!udaTopic.trim())return setUdaError("Inserisci il tema o titolo dell'UDA.");
-    if(udaSourceMode==="prompt"&&!udaPrompt.trim()&&!udaMaterials.length)return setUdaError("Scrivi le indicazioni per l'Agente UDA oppure seleziona almeno un documento.");
-    if(udaSourceMode==="document"&&!udaMaterials.length)return setUdaError("Seleziona almeno un documento dall'archivio.");
+    if(udaSourceMode==="topic"&&!udaTopic.trim()){const msg="Inserisci il tema o titolo dell'UDA.";setUdaError(msg);notify(msg);return;}
+    if(udaSourceMode==="prompt"&&!udaPrompt.trim()&&!udaMaterials.length){const msg="Scrivi le indicazioni per l'Agente UDA oppure seleziona almeno un documento.";setUdaError(msg);notify(msg);return;}
+    if(udaSourceMode==="document"&&!udaMaterials.length){const msg="Seleziona almeno un documento dall'archivio.";setUdaError(msg);notify(msg);return;}
     setUdaBusy(true);setUdaError("");setUdaResult(null);
+    notify("Avvio progettazione UDA con Agente AI…");
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
       const useDocs=udaSourceMode==="document"||(udaSourceMode==="prompt"&&udaMaterials.length>0);
       const taskObj=UDA_TASK_OPTIONS.find(x=>x.id===udaAgentTask);
-      const roleBlock=buildAgentInstructionBlock({roleId:udaAgentRole,customRole:udaAgentCustomRole,taskId:"custom",customTask:udaAgentTask==="custom"?udaAgentCustomTask:(taskObj?`${taskObj.label}. ${taskObj.prompt}`:""),extraNotes:udaAgentNotes});
-      const udaSpec=`[STRUTTURA UDA RICHIESTA] Titolo/Tema: ${udaTopic||"Da documenti/prompt"}. Discipline coinvolte: ${udaSubjects||"Da definire"}. Durata stimata: ${udaHours||"8"} ore. Prodotto finale / Compito di realtà: ${udaFinalProduct||"Proponi un prodotto finale concreto e realizzabile in classe"}. Formatta l'UDA con titoli chiari usando ## (1. Titolo e contesto, 2. Competenze chiave e disciplinari, 3. Prerequisiti, 4. Fasi di lavoro con tempi e metodologie, 5. Compito di realtà / Prodotto finale, 6. Adattamenti inclusivi e obiettivi minimi, 7. Rubrica di valutazione). ${udaPrompt.trim()}`.trim();
+      const roleBlock=buildAgentInstructionBlock({roleId:udaAgentRole,customRole:udaAgentCustomRole,taskId:"custom",customTask:udaAgentTask==="custom"?udaAgentCustomTask:(taskObj?taskObj.label:""),extraNotes:udaAgentNotes});
+      const resolvedSubjects=udaScope==="singola"
+        ? (udaSingleSubject==="__custom__"?(udaCustomSubject.trim()||"Singola materia"):udaSingleSubject)
+        : [...udaSelectedSubjects,...(udaCustomSubject.trim()?udaCustomSubject.split(",").map(s=>s.trim()).filter(Boolean):[])].join(", ");
+      const finalSubjects=resolvedSubjects||udaSubjects||"Da definire";
+      const scopeLabel=udaScope==="singola"?`Singola materia (${finalSubjects})`:`Interdisciplinare (${finalSubjects})`;
+      const udaSpec=`Progetta una Unità di Apprendimento (UDA) completa. Impostazione: ${scopeLabel}. Ordine e classe: ${studySchoolOrder}. Tema: ${udaTopic||"Da documenti/prompt"}. Discipline coinvolte: ${finalSubjects}. Durata: ${udaHours||"8"} ore. Prodotto finale: ${udaFinalProduct||"Compito di realtà concreto"}. Struttura obbligatoria con titoli ##: 1. Titolo e contesto, 2. Competenze chiave e disciplinari, 3. Prerequisiti, 4. Articolazione in fasi (tempi e metodologie), 5. Compito di realtà, 6. Adattamenti inclusivi (BES/DSA/obiettivi minimi), 7. Rubrica di valutazione su 4 livelli. ${udaPrompt.trim()}`.trim();
+      const effectiveMode=useDocs?"document":(udaSourceMode==="topic"?"topic":"prompt");
       const response=await apiFetch("/api/generate-study-aids",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
-          sourceMode:useDocs?"document":"prompt",
+          sourceMode:effectiveMode,
           materialName:useDocs?udaMaterials[0]?.name:null,
           materialNames:useDocs?udaMaterials.map(x=>x.name):[],
-          topic:udaTopic||"Unità di Apprendimento",
-          prompt:`${roleBlock}\n\n${udaSpec}`,
+          topic:udaTopic.trim()||"Unità di Apprendimento",
+          prompt:`${roleBlock}\n${udaSpec}`,
           teacherInstructions:`${roleBlock} ${udaSpec}`,
           length:"approfondito",
           outputType:"riassunto",
           studentType:studyStudentType,
           language:studyLanguage,
           schoolOrder:studySchoolOrder,
-          profile:profile||null
+          profile:profile||null,
+          localMaps:[]
         })
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||`Errore AI (${response.status})`);
       if(!data.summary)throw new Error("L'AI non ha restituito il testo dell'UDA. Riprova.");
       const formattedHtml=data.summaryHtml?sanitizeRichHtml(data.summaryHtml):plainTextToRichHtml(data.summary);
-      setUdaResult({title:data.title||`UDA · ${udaTopic||"Nuova Unità di Apprendimento"}`,content:data.summary,contentHtml:formattedHtml,subjects:udaSubjects,hours:udaHours,schoolOrder:studySchoolOrder,language:studyLanguage});
+      setUdaResult({title:data.title||`UDA · ${udaTopic||"Nuova Unità di Apprendimento"}`,content:data.summary,contentHtml:formattedHtml,subjects:finalSubjects,scope:udaScope,hours:udaHours,schoolOrder:studySchoolOrder,language:studyLanguage});
       notify("UDA generata dall'Agente AI! Puoi modificarla, salvarla, stamparla o esportarla in Word.");
-    }catch(e){setUdaError(e.message||"Generazione UDA non riuscita.");}
+    }catch(e){
+      const msg=e.message||"Generazione UDA non riuscita.";
+      setUdaError(msg);
+      notify(msg);
+    }
     finally{setUdaBusy(false);}
+  };
+  const applyWorkshopPreset=(preset)=>{
+    if(!preset)return;
+    setWsTopic(preset.topic);
+    setWsArea(preset.area);
+    setWsSchoolOrder(preset.schoolOrder);
+    setWsDuration(preset.duration);
+    setWsGrouping(preset.grouping);
+    setWsMaterials(preset.materials);
+    setWsNotes(preset.notes);
+    setWsError("");
+    notify(`Modello «${preset.title}» caricato! Personalizza se serve e clicca Genera laboratorio.`);
+  };
+  const generatePracticalWorkshop=async()=>{
+    if(!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci il tema del laboratorio pratico oppure seleziona un documento.";setWsError(msg);notify(msg);return;}
+    setWsBusy(true);setWsError("");setWsResult(null);
+    notify("Generazione del laboratorio pratico in corso…");
+    try{
+      const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
+      const useDocs=wsDocs.length>0;
+      const wsInstructions=`Progetta un vero laboratorio pratico e manipolativo pronto da svolgere in classe. Ambito: ${wsArea}. Classe: ${wsSchoolOrder}. Durata: ${wsDuration}. Organizzazione: ${wsGrouping}. Materiali disponibili: ${wsMaterials||"Materiali semplici e sicuri reperibili a scuola"}. Usa linguaggio chiaro, concreto e adatto agli alunni. Struttura obbligatoria con titoli ##: 1. Obiettivi del laboratorio, 2. Checklist dei materiali e preparazione dello spazio, 3. Regole di sicurezza e inclusione, 4. Svolgimento passo-passo (fasi con tempi), 5. Scheda operativa pronta per l'alunno (consegne brevi e concrete), 6. Osservazione finale e autovalutazione semplice. ${wsNotes.trim()}`.trim();
+      const response=await apiFetch("/api/generate-study-aids",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          sourceMode:useDocs?"document":"topic",
+          materialName:useDocs?wsDocs[0]?.name:null,
+          materialNames:useDocs?wsDocs.map(x=>x.name):[],
+          topic:wsTopic.trim()||`Laboratorio pratico di ${wsArea}`,
+          prompt:wsInstructions,
+          teacherInstructions:wsInstructions,
+          length:"approfondito",
+          outputType:"riassunto",
+          studentType:wsStudentType,
+          language:wsLanguage,
+          schoolOrder:wsSchoolOrder,
+          profile:profile||null,
+          localMaps:[]
+        })
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||`Errore AI (${response.status})`);
+      if(!data.summary)throw new Error("L'AI non ha restituito il laboratorio pratico. Riprova.");
+      const formattedHtml=data.summaryHtml?sanitizeRichHtml(data.summaryHtml):plainTextToRichHtml(data.summary);
+      setWsResult({title:data.title||`Laboratorio · ${wsTopic||wsArea}`,content:data.summary,contentHtml:formattedHtml,area:wsArea,duration:wsDuration,schoolOrder:wsSchoolOrder,language:wsLanguage});
+      notify("Laboratorio pratico pronto! Puoi modificarlo, stamparlo, salvarlo o assegnarlo.");
+    }catch(e){
+      const msg=e.message||"Generazione laboratorio pratico non riuscita.";
+      setWsError(msg);
+      notify(msg);
+    }
+    finally{setWsBusy(false);}
   };
   const createStudyMaterial=async(creationType,outputOverride=null)=>{
     if(studySourceMode==="topic"&&!studyTopic.trim())return setStudyError("Inserisci prima l'argomento da sviluppare.");
@@ -2844,7 +3113,7 @@ export default function App(){
     finally{setStudyBusy(false);}
   };
 
-  const nav=[["dashboard",LayoutDashboard,t.dashboard],["students",Users,t.students],["classes",School,"Classi"],["materials",Library,t.materials],["study",BookOpen,"Studio intelligente"],["uda",ClipboardList,"Progetta UDA"],["live",Clock,"Lezione Live"],["english",Languages,"Laboratorio di lingue"],["lab",Sparkles,t.lab],["games",Gamepad2,t.games],["science",Lightbulb,"Laboratorio scientifico"],["special",Brain,t.special],["reports",Activity,t.reports]];
+  const nav=[["dashboard",LayoutDashboard,t.dashboard],["students",Users,t.students],["classes",School,"Classi"],["materials",Library,t.materials],["study",BookOpen,"Studio intelligente"],["uda",ClipboardList,"Progetta UDA"],["workshops",Sparkles,"Laboratori pratici"],["live",Clock,"Lezione Live"],["english",Languages,"Laboratorio di lingue"],["lab",Sparkles,t.lab],["games",Gamepad2,t.games],["science",Lightbulb,"Laboratorio scientifico"],["special",Brain,t.special],["reports",Activity,t.reports]];
   const specialProfiles=profiles.filter(student=>(student.documentationType&&student.documentationType!=="none")||student.createdFromSpecial===true);
   const openProfileCreator=(fromSpecial=false)=>{
     setEditingProfileId(null);setSelectedProfile(null);setProfileCreatedFromSpecial(fromSpecial);
@@ -3456,6 +3725,9 @@ export default function App(){
   <button type="button" className="secondary wide" onClick={triggerInstallApp} style={{borderColor:"#2563eb",color:"#1d4ed8",fontWeight:800}}>
     {installPromptEvent?"📲 Installa App adesso":"📲 Come installare sulla schermata Home"}
   </button>
+  <button type="button" className="secondary wide" disabled={appUpdating} onClick={forceUpdateApp} style={{borderColor:"#0f766e",color:"#0f766e",fontWeight:700}}>
+    {appUpdating?"⏳ Aggiornamento in corso…":"🔄 Controlla e aggiorna l'App"}
+  </button>
 </div>}
 <div style={{marginTop:14,padding:12,borderRadius:12,background:"#f8fafc",fontSize:12,color:"#64748b"}}>{loginMode==="student"?"Il nickname e la password vengono creati dal docente nel tuo profilo. Se li hai dimenticati, chiedi al docente di reimpostarli.":"Gli account docenti sono gestiti dall’amministratore. Gli studenti accedono dalla scheda «Studente» con nickname e password senza bisogno di email."}</div></section></div>;
   }
@@ -3674,6 +3946,7 @@ export default function App(){
   </div>
   <div style={{borderTop:"1px solid #e2e8f0",paddingTop:8,display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,fontSize:11,color:"#64748b"}}><span>Email avvisi: <b>{notifyCfg.email||teacherAccess.email}</b></span><button type="button" className="text-btn" style={{fontSize:11}} onClick={()=>{setShowCompletionAlerts(false);setView("settings");}}>Cambia email →</button></div>
 </div>}</div>}<label className="lang-select"><Globe2 size={16}/><select value={lang} onChange={e=>setLang(e.target.value)} aria-label={t.languageLabel}><option value="it">Italiano</option><option value="en">English</option><option value="ar">العربية</option></select></label>{teacherAccess.authorized&&<span style={{fontSize:13,fontWeight:700,color:"#334155",maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={teacherAccess.displayName||teacherAccess.email}>{teacherAccess.displayName||teacherAccess.email?.split("@")[0]||"Docente"}</span>}<div className="avatar" title={teacherAccess.displayName||teacherAccess.email||"Profilo docente"} aria-label={`Profilo ${teacherAccess.displayName||teacherAccess.email||"docente"}`}>{String(teacherAccess.displayName||teacherAccess.email||"D").trim().charAt(0).toLocaleUpperCase("it-IT")}</div></div></header>
+      {appUpdateReady&&<div style={{margin:"10px 12px 0",padding:"10px 14px",borderRadius:12,background:"#0f766e",color:"#fff",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",fontSize:13,fontWeight:700}}><span>✨ È disponibile una nuova versione di ImparaPlay App!</span><button type="button" onClick={forceUpdateApp} disabled={appUpdating} style={{padding:"6px 12px",borderRadius:8,border:0,background:"#fff",color:"#0f766e",fontWeight:800,cursor:"pointer"}}>{appUpdating?"Aggiornamento…":"Aggiorna adesso"}</button></div>}
       <div className={`content ${view==="study"?"study-full":view==="dashboard"?"dashboard-view":view==="live"?"live-full":""}`} style={(["study","classes"].includes(view))?{width:"100%",maxWidth:"none",boxSizing:"border-box"}:undefined}>
         {view==="dashboard"&&role==="teacher"&&<><div className="page-heading"><div><div className="eyebrow">TEACHER WORKSPACE</div><h1>{teacherAccess.displayName ? (lang==="it"?`Buongiorno, ${teacherAccess.displayName.trim().split(/\s+/)[0]}`:lang==="en"?`Good morning, ${teacherAccess.displayName.trim().split(/\s+/)[0]}`:`مرحباً، ${teacherAccess.displayName.trim().split(/\s+/)[0]}`) : t.welcome} <span className="wave">✦</span></h1><p>{t.intro}</p></div><button className="primary" onClick={()=>openGenerator("ai")}><Plus size={17}/>{t.create}</button></div>
           <div className="stats-grid"><Stat icon={Users} label="Studenti" value={profiles.length} color="blue"/><Stat icon={Clock} label="Da svolgere" value={dashboardPending.length} color="amber"/><Stat icon={ClipboardList} label="Da valutare" value={dashboardCompleted.length} color="violet"/><Stat icon={Activity} label="Completamento" value={`${dashboardCompletion}%`} color="green"/></div>
@@ -3744,17 +4017,32 @@ export default function App(){
   </Field>
   <div className="form-grid">
     <Field label="Titolo o tema dell'UDA"><input value={udaTopic} onChange={e=>setUdaTopic(e.target.value)} placeholder="Es. Energia sostenibile e circuiti nella vita quotidiana"/></Field>
-    <Field label="Discipline coinvolte"><input value={udaSubjects} onChange={e=>setUdaSubjects(e.target.value)} placeholder="Es. Italiano, Scienze, Elettrotecnica, Ed. Civica"/></Field>
+    <Field label="Ordine e grado di scuola"><select value={studySchoolOrder} onChange={e=>{const nextOrder=e.target.value;setStudySchoolOrder(nextOrder);const avail=getUdaSubjectsForOrder(nextOrder);if(udaScope==="singola"&&udaSingleSubject!=="__custom__"&&!avail.includes(udaSingleSubject))setUdaSingleSubject(avail[0]||"Italiano");}}>{UDA_SCHOOL_ORDERS.map(ord=><option key={ord} value={ord}>{ord}</option>)}</select></Field>
+    <Field label="Impostazione disciplinare dell'UDA"><select value={udaScope} onChange={e=>setUdaScope(e.target.value)}><option value="singola">Singola materia (disciplinare)</option><option value="interdisciplinare">Interdisciplinare (più materie)</option></select></Field>
+    {udaScope==="singola"&&<Field label="Materia dell'UDA"><select value={udaSingleSubject} onChange={e=>setUdaSingleSubject(e.target.value)}>{getUdaSubjectsForOrder(studySchoolOrder).map(sub=><option key={sub} value={sub}>{sub}</option>)}<option value="__custom__">Altra materia (scrivi sotto)…</option></select></Field>}
     <Field label="Durata stimata (ore)"><select value={udaHours} onChange={e=>setUdaHours(e.target.value)}>{["4","6","8","10","12","16","20"].map(h=><option key={h} value={h}>{h} ore</option>)}</select></Field>
     <Field label="Prodotto finale / Compito di realtà (facoltativo)"><input value={udaFinalProduct} onChange={e=>setUdaFinalProduct(e.target.value)} placeholder="Es. Presentazione multimediale, guida pratica o prototipo"/></Field>
-    <Field label="Anno scolastico"><select value={studySchoolOrder} onChange={e=>setStudySchoolOrder(e.target.value)}><option>Scuola primaria - classe 4ª</option><option>Scuola primaria - classe 5ª</option><option>Scuola secondaria di primo grado - classe 1ª</option><option>Scuola secondaria di primo grado - classe 2ª</option><option>Scuola secondaria di primo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 1ª</option><option>Scuola secondaria di secondo grado - classe 2ª</option><option>Scuola secondaria di secondo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 4ª</option><option>Scuola secondaria di secondo grado - classe 5ª</option></select></Field>
     <Field label="Tipologia di studente / classe"><select value={studyStudentType} onChange={e=>setStudyStudentType(e.target.value)}><option value="classe">Classe / livello ordinario</option><option value="DSA">Studente con DSA</option><option value="BES">Studente con BES</option><option value="difficolta-cognitive">Studente con difficoltà cognitive</option><option value="italiano-L2">Studente con italiano L2</option><option value="autismo">Studente che necessita di struttura e supporti visivi</option><option value="personalizzato">Programmazione differenziata / personalizzata</option></select></Field>
     <Field label="Lingua"><select value={studyLanguage} onChange={e=>setStudyLanguage(e.target.value)}><option value="it">Italiano</option><option value="en">Inglese</option><option value="it-en">Italiano + Inglese</option><option value="it-ar">Italiano + Arabo</option></select></Field>
   </div>
+  {udaScope==="singola"&&udaSingleSubject==="__custom__"&&<Field label="Scrivi la materia"><input value={udaCustomSubject} onChange={e=>setUdaCustomSubject(e.target.value)} placeholder="Es. Elettronica, Religione, Laboratorio…"/></Field>}
+  {udaScope==="interdisciplinare"&&<div style={{padding:12,border:"1px solid #cbd5e1",borderRadius:12,background:"#fff",display:"grid",gap:10}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+      <b style={{fontSize:13.5,color:"#17365d"}}>Materie coinvolte nell'UDA ({udaSelectedSubjects.length} selezionate · {studySchoolOrder})</b>
+      {udaSelectedSubjects.length>0&&<button type="button" className="text-btn" style={{fontSize:12}} onClick={()=>setUdaSelectedSubjects([])}>Deseleziona tutte</button>}
+    </div>
+    <div style={{display:"flex",flexWrap:"wrap",gap:7}}>
+      {getUdaSubjectsForOrder(studySchoolOrder).map(sub=>{
+        const active=udaSelectedSubjects.includes(sub);
+        return <button key={sub} type="button" onClick={()=>setUdaSelectedSubjects(prev=>prev.includes(sub)?prev.filter(x=>x!==sub):[...prev,sub])} style={{padding:"6px 11px",borderRadius:999,border:`1.5px solid ${active?"#2563eb":"#cbd5e1"}`,background:active?"#eff6ff":"#f8fafc",color:active?"#1d4ed8":"#334155",fontWeight:active?800:600,fontSize:12.5,cursor:"pointer"}}>{active?"✓ ":""}{sub}</button>;
+      })}
+    </div>
+    <Field label="Altre materie da aggiungere (facoltativo, separate da virgola)"><input value={udaCustomSubject} onChange={e=>setUdaCustomSubject(e.target.value)} placeholder="Es. Robotica, Laboratorio di cucina, Potenziamento…"/></Field>
+  </div>}
   {(udaSourceMode==="document"||udaSourceMode==="prompt")&&<div style={{padding:12,border:"1px solid #e2e8f0",borderRadius:12,background:"#fff"}}><b style={{display:"block",marginBottom:6}}>Documenti di riferimento ({udaMaterials.length} selezionati)</b><RemoteMaterials compact multiSelect actionLabel="Usa per l'UDA" onUse={items=>setUdaMaterials(Array.isArray(items)?items:[items].filter(Boolean))}/></div>}
   <Field label="Dettagli aggiuntivi / obiettivi specifici (facoltativo)"><textarea value={udaPrompt} onChange={e=>setUdaPrompt(e.target.value)} rows={3} placeholder="Es. Specifica traguardi minimi, strumenti compensativi o criteri di valutazione particolari…"/></Field>
-  <button type="button" className="primary wide" style={{minHeight:50,fontSize:15.5}} disabled={udaBusy} onClick={generateUda}>{udaBusy?"⏳ L'Agente AI sta progettando l'UDA…":"✨ Genera UDA completa con Agente AI"}</button>
   {udaError&&<p role="alert" style={{color:"#b42318",background:"#fff1f0",padding:12,borderRadius:8,margin:0}}>{udaError}</p>}
+  <button type="button" className="primary wide" style={{minHeight:50,fontSize:15.5}} disabled={udaBusy} onClick={generateUda}>{udaBusy?"⏳ L'Agente AI sta progettando l'UDA…":"✨ Genera UDA completa con Agente AI"}</button>
 </div>
 {udaResult&&<section className="settings-card" style={{display:"grid",gap:14,marginBottom:18,border:"1.5px solid #bfdbfe"}}>
   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
@@ -3768,6 +4056,52 @@ export default function App(){
   </div>
   <Field label="Titolo UDA"><input value={udaResult.title} onChange={e=>setUdaResult(r=>({...r,title:e.target.value}))}/></Field>
   <RichTextEditor value={udaResult.contentHtml||plainTextToRichHtml(udaResult.content||"")} minHeight={360} onChange={html=>setUdaResult(r=>({...r,contentHtml:html,content:richHtmlToText(html)}))}/>
+</section>}
+</>}
+{view==="workshops"&&role==="teacher"&&<><PageTitle title="Laboratori pratici" desc="Progetta veri laboratori manipolativi, creativi e operativi (ideali per la Scuola Primaria e per percorsi inclusivi) completi di materiali, sicurezza, fasi passo-passo e scheda alunno."/>
+<section className="settings-card" style={{marginBottom:18,display:"grid",gap:12,border:"1.5px solid #fde68a",background:"linear-gradient(135deg,#fffbeb,#f0f9ff)"}}>
+  <div>
+    <span className="tag" style={{background:"#fef3c7",color:"#92400e",fontWeight:800}}>MODELLI PRONTI · SCUOLA PRIMARIA E INCLUSIONE</span>
+    <h2 style={{margin:"6px 0 2px",fontSize:17,color:"#1e293b"}}>Scegli un laboratorio pronto o creane uno su misura</h2>
+    <p style={{margin:0,fontSize:13,color:"#475569"}}>Tocca un modello per compilare automaticamente i campi qui sotto, poi personalizza materiali o classe.</p>
+  </div>
+  <div className="quick-grid">
+    {PRACTICAL_WORKSHOP_PRESETS.map(preset=><button key={preset.id} type="button" className="quick-card" onClick={()=>applyWorkshopPreset(preset)} style={{display:"grid",gap:6,textAlign:"left",background:"#fff",cursor:"pointer",alignContent:"start"}}>
+      <span style={{display:"inline-block",width:"fit-content",padding:"2px 8px",borderRadius:999,background:"#fef3c7",color:"#92400e",fontSize:10.5,fontWeight:800}}>{preset.badge}</span>
+      <b style={{fontSize:14.5,color:"#0f172a"}}>{preset.title}</b>
+      <span style={{fontSize:12.5,color:"#64748b",lineHeight:1.4}}>{preset.topic}</span>
+    </button>)}
+  </div>
+</section>
+<div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box"}}>
+  <div className="form-grid">
+    <Field label="Tema / Titolo del laboratorio pratico"><input value={wsTopic} onChange={e=>setWsTopic(e.target.value)} placeholder="Es. Costruiamo un orologio di cartone per imparare le ore"/></Field>
+    <Field label="Ambito del laboratorio"><select value={wsArea} onChange={e=>setWsArea(e.target.value)}><option>Scienze e Natura</option><option>Matematica pratica</option><option>Arte e Manipolazione</option><option>Italiano e Storytelling</option><option>Coding Unplugged e Logica</option><option>Cucina e Autonomie</option><option>Educazione Civica e Riciclo</option><option>Musica e Ritmo</option><option>Laboratorio Tecnico / Manuale</option></select></Field>
+    <Field label="Classe / Ordine di scuola"><select value={wsSchoolOrder} onChange={e=>setWsSchoolOrder(e.target.value)}><option>Scuola dell’infanzia</option><option>Scuola primaria - classe 1ª</option><option>Scuola primaria - classe 2ª</option><option>Scuola primaria - classe 3ª</option><option>Scuola primaria - classe 4ª</option><option>Scuola primaria - classe 5ª</option><option>Scuola secondaria di primo grado - classe 1ª</option><option>Scuola secondaria di primo grado - classe 2ª</option><option>Scuola secondaria di primo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 1ª</option><option>Scuola secondaria di secondo grado - classe 2ª</option></select></Field>
+    <Field label="Durata del laboratorio"><select value={wsDuration} onChange={e=>setWsDuration(e.target.value)}><option>30 minuti</option><option>45 minuti</option><option>60 minuti</option><option>90 minuti</option><option>2 ore</option></select></Field>
+    <Field label="Organizzazione della classe"><select value={wsGrouping} onChange={e=>setWsGrouping(e.target.value)}><option>Individuale</option><option>A coppie</option><option>Piccolo gruppo (3-4 alunni)</option><option>Tutta la classe</option></select></Field>
+    <Field label="Tipologia di alunni"><select value={wsStudentType} onChange={e=>setWsStudentType(e.target.value)}><option value="classe">Classe / livello ordinario</option><option value="DSA">Alunni con DSA</option><option value="BES">Alunni con BES</option><option value="difficolta-cognitive">Alunni con difficoltà cognitive</option><option value="italiano-L2">Alunni con italiano L2</option><option value="autismo">Alunni che necessitano di struttura e supporti visivi</option><option value="personalizzato">Programmazione differenziata / autonomie</option></select></Field>
+    <Field label="Lingua"><select value={wsLanguage} onChange={e=>setWsLanguage(e.target.value)}><option value="it">Italiano</option><option value="en">Inglese</option><option value="it-en">Italiano + Inglese</option><option value="it-ar">Italiano + Arabo</option></select></Field>
+  </div>
+  <Field label="Materiali disponibili in classe (facoltativo)"><input value={wsMaterials} onChange={e=>setWsMaterials(e.target.value)} placeholder="Es. Cartoncini, forbici a punta arrotondata, colla stick, tappi di plastica, pennarelli…"/></Field>
+  <Field label="Indicazioni extra del docente (facoltativo)"><textarea value={wsNotes} onChange={e=>setWsNotes(e.target.value)} rows={3} placeholder="Es. Inserisci una scheda con consegne brevi e una tabella di autovalutazione con faccine…"/></Field>
+  <details className="settings-card" style={{padding:10}}><summary style={{cursor:"pointer",fontWeight:700,fontSize:13}}>Allega documenti di riferimento dall'archivio (facoltativo · {wsDocs.length} selezionati)</summary><div style={{marginTop:8}}><RemoteMaterials compact multiSelect actionLabel="Usa per il laboratorio" onUse={items=>setWsDocs(Array.isArray(items)?items:[items].filter(Boolean))}/></div></details>
+  {wsError&&<p role="alert" style={{color:"#b42318",background:"#fff1f0",padding:12,borderRadius:8,margin:0}}>{wsError}</p>}
+  <button type="button" className="primary wide" style={{minHeight:50,fontSize:15.5}} disabled={wsBusy} onClick={generatePracticalWorkshop}>{wsBusy?"⏳ Sto progettando il laboratorio pratico…":"✨ Genera Laboratorio Pratico completo"}</button>
+</div>
+{wsResult&&<section className="settings-card" style={{display:"grid",gap:14,marginBottom:18,border:"1.5px solid #bfdbfe"}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+    <div><span className="tag">LABORATORIO PRATICO PRONTO · MODIFICABILE</span><h2 style={{margin:"6px 0 0"}}>{wsResult.title}</h2></div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button type="button" className="secondary" onClick={()=>exportActivity({type:"study_summary",title:wsResult.title,goal:`Laboratorio pratico · ${wsResult.area} (${wsResult.duration})`,content:wsResult.content,contentHtml:wsResult.contentHtml},"PDF docente")}>🖨️ Stampa / PDF</button>
+      <button type="button" className="secondary" onClick={()=>exportActivity({type:"study_summary",title:wsResult.title,goal:`Laboratorio pratico · ${wsResult.area} (${wsResult.duration})`,content:wsResult.content,contentHtml:wsResult.contentHtml},"Word docente")}>📄 Word (.docx)</button>
+      <button type="button" className="secondary" onClick={()=>saveMaterialDraft("study_summary",{title:wsResult.title,goal:`Laboratorio pratico · ${wsResult.area} (${wsResult.duration})`,content:wsResult.content,contentHtml:wsResult.contentHtml,schoolOrder:wsResult.schoolOrder,language:wsResult.language})}>💾 Salva nelle attività</button>
+      <button type="button" className="secondary" onClick={()=>createAndAssignMaterial("study_summary",{title:wsResult.title,goal:`Laboratorio pratico · ${wsResult.area} (${wsResult.duration})`,content:wsResult.content,contentHtml:wsResult.contentHtml,schoolOrder:wsResult.schoolOrder,language:wsResult.language})}>🎒 Assegna</button>
+      <button type="button" className="primary" onClick={()=>publishToSharedResources({id:`ws-${wsResult.title}`,type:"study_summary",title:wsResult.title,goal:`Laboratorio pratico · ${wsResult.area} (${wsResult.duration})`,schoolOrder:wsResult.schoolOrder,language:wsResult.language,content:wsResult.content,contentHtml:wsResult.contentHtml})}>🌐 Condividi</button>
+    </div>
+  </div>
+  <Field label="Titolo del laboratorio"><input value={wsResult.title} onChange={e=>setWsResult(r=>({...r,title:e.target.value}))}/></Field>
+  <RichTextEditor value={wsResult.contentHtml||plainTextToRichHtml(wsResult.content||"")} minHeight={360} onChange={html=>setWsResult(r=>({...r,contentHtml:html,content:richHtmlToText(html)}))}/>
 </section>}
 </>}
 {view==="live"&&role==="teacher"&&<><PageTitle title="Lezione Live" desc="Progetta micro-spiegazioni (slide AI o presentazioni Canva/PowerPoint) alternate a feedback immediati (domande AI via QR Code o giochi esterni come Genially). Tutto è proiettabile alla LIM e condivisibile su ImparaPlay-View." action={<button className="secondary" type="button" onClick={createBlankLiveDraft}><Plus size={16}/>Crea da zero (Canva / Genially)</button>}/>
@@ -4495,6 +4829,7 @@ export default function App(){
         <div style={{display:"flex",gap:8,flexWrap:"wrap",borderTop:"1px solid #e2e8f0",paddingTop:10}}>
           <button type="button" className="primary" style={{flex:1}} onClick={()=>{setAppSheetOpen(false);openGenerator("ai");}}><Plus size={16}/> Nuova attività AI</button>
           {!isStandaloneApp&&<button type="button" className="secondary" onClick={()=>{setAppSheetOpen(false);triggerInstallApp();}} style={{borderColor:"#2563eb",color:"#1d4ed8"}}>📲 Installa App</button>}
+          <button type="button" className="secondary" disabled={appUpdating} onClick={()=>{setAppSheetOpen(false);forceUpdateApp();}} style={{borderColor:"#0f766e",color:"#0f766e"}}>{appUpdating?"⏳ Aggiornamento…":appUpdateReady?"✨ Aggiorna ora":"🔄 Aggiorna App"}</button>
           {teacherAccess.role!=="student"&&<button type="button" className="secondary" onClick={()=>{setAppSheetOpen(false);setRole("student");setView("student");}}>🎒 Vista Studente</button>}
         </div>
       </div>
