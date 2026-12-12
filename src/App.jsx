@@ -2253,6 +2253,7 @@ export default function App(){
   const [wsWebBusy,setWsWebBusy]=useState(false);
   const [wsWebImages,setWsWebImages]=useState([]);
   const [wsVisualErr,setWsVisualErr]=useState("");
+  const [wsNanoPrompt,setWsNanoPrompt]=useState("");
   const [studySourceMode,setStudySourceMode]=useState("topic");
   const [studyCreationType,setStudyCreationType]=useState("");
   const [showStudyCreateChoice,setShowStudyCreateChoice]=useState(false);
@@ -3120,7 +3121,7 @@ export default function App(){
   };
   const generatePracticalWorkshop=async()=>{
     if(!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci il tema del laboratorio pratico oppure seleziona un documento.";setWsError(msg);notify(msg);return;}
-    setWsBusy(true);setWsError("");setWsResult(null);setWsAiImgUrl("");setWsSvgHtml("");setWsWebImages([]);setWsVisualErr("");
+    setWsBusy(true);setWsError("");setWsResult(null);setWsAiImgUrl("");setWsSvgHtml("");setWsWebImages([]);setWsVisualErr("");setWsNanoPrompt("");
     notify("Generazione del laboratorio pratico in corso…");
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
@@ -3272,6 +3273,27 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     if(!imgUrl||!wsResult)return;
     setWsResult(r=>({...r,supportMaps:[...(r.supportMaps||[]),{name,type:mime,url:imgUrl,dataUrl:imgUrl}]}));
     notify(`«${name}» aggiunta al PDF del laboratorio!`);
+  };
+  const openWsNanoBanana=(style="craft",openTab=true)=>{
+    if(!wsResult)return;
+    const subj=String(wsResult.topic||wsResult.title||"Laboratorio scolastico").trim();
+    const order=String(wsResult.schoolOrder||"Scuola primaria").trim();
+    const snippet=String(wsResult.content||"").replace(/\s+/g," ").trim().slice(0,360);
+    const prompt=style==="coloring"
+      ? `Genera un'immagine da colorare in bianco e nero per bambini (${order}) sul tema "${subj}". Sfondo bianco puro (#FFFFFF), SOLO contorni neri nitidi e spessi, nessuna sfumatura di grigio o colore, stile chiaro e stampabile su foglio A4, senza testo o scritte. Riferimento attività: ${snippet}`
+      : style==="template"
+        ? `Genera una scheda cartamodello stampabile in bianco e nero su sfondo bianco puro (#FFFFFF) con le sagome da ritagliare per il laboratorio "${subj}" (${order}): contorni neri continui per tagliare e linee tratteggiate per piegare, nessuna sfumatura grigia, disposizione ordinata su pagina A4. Riferimento attività: ${snippet}`
+        : `Genera una fotografia realistica e luminosa del lavoretto finito realizzato a mano dai bambini (${order}) appoggiato su un banco di legno scolastico, perfettamente attinente al laboratorio "${subj}". Luce naturale, materiali semplici (carta, cartoncino, colla, colori), composizione pulita senza scritte sovrapposte. Riferimento attività: ${snippet}`;
+    setWsNanoPrompt(prompt);
+    if(navigator.clipboard?.writeText){
+      navigator.clipboard.writeText(prompt).catch(()=>{});
+    }
+    if(openTab){
+      window.open("https://gemini.google.com/app","_blank","noopener,noreferrer");
+      notify("Prompt Nano Banana copiato! Incollalo su Gemini (Ctrl+V), scarica l'immagine e allegala qui sotto al PDF.");
+    }else{
+      notify("Prompt copiato negli appunti!");
+    }
   };
   const createStudyMaterial=async(creationType,outputOverride=null)=>{
     if(studySourceMode==="topic"&&!studyTopic.trim())return setStudyError("Inserisci prima l'argomento da sviluppare.");
@@ -4345,10 +4367,31 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       <button type="button" className={wsVisualTab==="web"?"small-primary":"secondary"} style={{fontSize:12.5}} onClick={()=>setWsVisualTab("web")}>🌐 3. Cerca immagini in rete</button>
     </div>
     {wsVisualErr&&<p role="alert" style={{margin:0,fontSize:12.5,color:"#b42318",background:"#fff1f0",padding:"8px 10px",borderRadius:8}}>{wsVisualErr}</p>}
-    {wsVisualTab==="ai_img"&&<div style={{display:"grid",gap:10,padding:12,borderRadius:10,background:"#fff",border:"1px solid #dbeafe"}}>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        <button type="button" className="primary" style={{fontSize:13}} disabled={wsAiImgBusy} onClick={()=>generateWsAiImage("craft")}>{wsAiImgBusy?"⏳ Generazione in corso…":"🖼️ Genera anteprima lavoretto finito"}</button>
-        <button type="button" className="secondary" style={{fontSize:13}} disabled={wsAiImgBusy} onClick={()=>generateWsAiImage("coloring")}>{wsAiImgBusy?"⏳ Generazione in corso…":"🖍️ Genera disegno da colorare (B/N)"}</button>
+    {wsVisualTab==="ai_img"&&<div style={{display:"grid",gap:12,padding:12,borderRadius:10,background:"#fff",border:"1px solid #dbeafe"}}>
+      <div style={{display:"grid",gap:8,padding:11,borderRadius:10,background:"linear-gradient(135deg,#fefce8,#eff6ff)",border:"1px solid #fde68a"}}>
+        <div>
+          <b style={{fontSize:13.5,color:"#17365d"}}>🍌 Immagini realistiche o disegni B/N con Nano Banana (Gemini)</b>
+          <div style={{fontSize:12,color:"#475569",marginTop:2}}>Clicca un pulsante: il prompt calibrato su questo laboratorio viene copiato e si apre Gemini. Premi <b>Incolla (Ctrl+V)</b>, scarica l'immagine e allegala qui sotto al PDF.</div>
+        </div>
+        <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
+          <button type="button" className="primary" style={{fontSize:12.5}} onClick={()=>openWsNanoBanana("craft",true)}>🍌 Foto lavoretto finito</button>
+          <button type="button" className="secondary" style={{fontSize:12.5}} onClick={()=>openWsNanoBanana("coloring",true)}>🖍️ Disegno da colorare (B/N)</button>
+          <button type="button" className="secondary" style={{fontSize:12.5}} onClick={()=>openWsNanoBanana("template",true)}>✂️ Sagome da ritagliare (B/N)</button>
+        </div>
+        {wsNanoPrompt&&<div style={{display:"grid",gap:6,marginTop:2}}>
+          <textarea rows={2} value={wsNanoPrompt} onChange={e=>setWsNanoPrompt(e.target.value)} style={{width:"100%",fontSize:12,padding:8,borderRadius:8,border:"1px solid #cbd5e1",background:"#fff"}}/>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+            <button type="button" className="secondary" style={{fontSize:12,padding:"5px 10px"}} onClick={()=>{navigator.clipboard?.writeText(wsNanoPrompt);notify("Prompt copiato!");}}>📋 Copia di nuovo</button>
+            <a className="secondary" style={{textDecoration:"none",fontSize:12,padding:"5px 10px",display:"inline-flex",alignItems:"center"}} href="https://gemini.google.com/app" target="_blank" rel="noreferrer">↗ Apri Gemini</a>
+          </div>
+        </div>}
+      </div>
+      <div style={{display:"grid",gap:8}}>
+        <small style={{color:"#64748b",fontWeight:700}}>Oppure genera subito una tavola vettoriale rapida qui dentro:</small>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button type="button" className="secondary" style={{fontSize:12.5}} disabled={wsAiImgBusy} onClick={()=>generateWsAiImage("craft")}>{wsAiImgBusy?"⏳ Generazione in corso…":"🖼️ Anteprima rapida SVG"}</button>
+          <button type="button" className="secondary" style={{fontSize:12.5}} disabled={wsAiImgBusy} onClick={()=>generateWsAiImage("coloring")}>{wsAiImgBusy?"⏳ Generazione in corso…":"🖍️ Disegno rapido SVG (B/N)"}</button>
+        </div>
       </div>
       {wsAiImgUrl&&<div style={{display:"grid",gap:8}}>
         <iframe title={wsAiImgLabel||"Anteprima visiva"} srcDoc={wsAiImgUrl} style={{width:"100%",height:360,border:"1px solid #cbd5e1",borderRadius:10,background:"#fff"}}/>
