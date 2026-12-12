@@ -3010,11 +3010,29 @@ export default function App(){
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
       const useDocs=wsDocs.length>0;
-      const wsInstructions=`[AGENTE LABORATORI PRATICI · 100% IN CLASSE, NULLA DI DIGITALE] Progetta un vero laboratorio pratico, manuale e concreto da svolgere esclusivamente in aula con carta, matite, colori, forbici, colla o oggetti reali (ZERO dispositivi digitali, tablet o computer per gli alunni). Ambito: ${wsArea}. Classe: ${wsSchoolOrder}. Durata: ${wsDuration.trim()||"Libera"}. Organizzazione: ${wsGrouping}. Materiali disponibili: ${wsMaterials||"Materiali semplici e sicuri reperibili a scuola"}. Usa linguaggio chiaro, concreto e adatto agli alunni della primaria. Struttura obbligatoria con titoli ##: 1. Obiettivi del laboratorio, 2. Lista esatta dei materiali fisici e disegni/sagome da preparare prima della lezione, 3. Preparazione dei banchi, regole di sicurezza e inclusione, 4. Svolgimento passo-passo in classe (fasi con tempi precisi), 5. Scheda operativa cartacea pronta da fotocopiare per l'alunno (consegne brevi, spazi per disegnare/ritagliare/incollare), 6. Osservazione finale e autovalutazione con faccine. ${wsNotes.trim()}`.trim();
+      const wsInstructions=`[ORDINE TASSATIVO — GUIDA OPERATIVA PER LABORATORIO PRATICO MANUALE IN CLASSE]
+NON scrivere un riassunto, NON scrivere una spiegazione teorica dell'argomento, NON fare una lezione frontale.
+Scrivi ESCLUSIVAMENTE le istruzioni pratiche e operative per realizzare il laboratorio manuale in aula con i bambini (ZERO dispositivi digitali per gli alunni).
+Tema del laboratorio: ${wsTopic.trim()||`Laboratorio pratico di ${wsArea}`}.
+Ambito: ${wsArea}. Classe: ${wsSchoolOrder}. Durata: ${wsDuration.trim()||"Libera"}. Organizzazione: ${wsGrouping}.
+Materiali indicati dal docente: ${wsMaterials||"Scegli tu tutti i materiali fisici necessari (carta, cartoncini, forbici, colla, colori, oggetti comuni)"}.
+Indicazioni extra: ${wsNotes.trim()||"Nessuna"}.
+
+Usa ESATTAMENTE queste 5 sezioni con titoli ##:
+## 1. Materiali necessari (lista completa con quantità per alunno o gruppo)
+Elenco puntato concreto di tutto ciò che serve (es. 1 foglio A4, forbici a punta arrotondata, colla stick, colori a matita, ecc.).
+## 2. Preparazione dell'aula prima di iniziare
+Cosa deve preparare o fotocopiare il docente prima della lezione, come sistemare i banchi e regole pratiche di sicurezza.
+## 3. Attività passo-passo da far fare ai bambini
+Fasi numerate (Fase 1, Fase 2, Fase 3…) con tempi indicativi e AZIONI CONCRETE che fanno i bambini con le mani (ritaglia, piega, colora, incolla, assembla, costruisci, misura, confronta). Nessuna teoria astratta.
+## 4. Consegna cartacea pronta per i bambini (da leggere o fotocopiare)
+Istruzioni semplicissime rivolte direttamente ai bambini ("1. Prendi il foglio… 2. Colora… 3. Ritaglia…") e una mini-checklist finale con faccine.
+## 5. Risorse cartacee consigliate (sagome, disegni e schede da stampare)
+Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampare prima della lezione e le parole chiave precise per trovarli subito online.`.trim();
       const response=await apiFetch("/api/generate-study-aids",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
-          sourceMode:useDocs?"document":"topic",
+          sourceMode:useDocs?"document":"prompt",
           materialName:useDocs?wsDocs[0]?.name:null,
           materialNames:useDocs?wsDocs.map(x=>x.name):[],
           topic:wsTopic.trim()||`Laboratorio pratico di ${wsArea}`,
@@ -4105,13 +4123,15 @@ export default function App(){
   </div>
   <div style={{padding:14,borderRadius:12,background:"#f8fbff",border:"1.5px solid #93c5fd",display:"grid",gap:10}}>
     <div>
-      <b style={{color:"#17365d",fontSize:14}}>🎨 Reperisci disegni, sagome e immagini pertinenti da stampare</b>
-      <div style={{fontSize:12.5,color:"#475569",marginTop:2}}>Apri una ricerca mirata per il tema del laboratorio, salva l'immagine o il disegno che preferisci e allegalo qui sotto: verrà incluso automaticamente nel PDF pronto da stampare!</div>
+      <b style={{color:"#17365d",fontSize:14}}>🎨 Risorse già pronte e link diretti da stampare per questo laboratorio</b>
+      <div style={{fontSize:12.5,color:"#475569",marginTop:2}}>Apri subito disegni in bianco e nero, sagome da ritagliare, lavoretti e schede pronte su siti didattici per la Primaria. Salva i file che preferisci e allegali qui sotto per stamparli insieme alla guida in un unico PDF.</div>
     </div>
     <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`disegno da colorare ${wsResult.topic||wsResult.title} scuola primaria bianco e nero`)}`} target="_blank" rel="noreferrer">🖍️ Cerca disegni da colorare (B/N)</a>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`sagoma da ritagliare ${wsResult.topic||wsResult.title} scuola primaria`)}`} target="_blank" rel="noreferrer">✂️ Cerca sagome da ritagliare</a>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`scheda didattica ${wsResult.topic||wsResult.title} scuola primaria`)}`} target="_blank" rel="noreferrer">📄 Cerca schede visive</a>
+      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`disegno da colorare ${wsResult.topic||wsResult.title} scuola primaria bianco e nero`)}`} target="_blank" rel="noreferrer">🖍️ Disegni da colorare (B/N)</a>
+      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`sagoma cartamodello da ritagliare ${wsResult.topic||wsResult.title} primaria`)}`} target="_blank" rel="noreferrer">✂️ Sagome e cartamodelli</a>
+      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?q=${encodeURIComponent(`site:pianetabambini.it OR site:maestramary.altervista.org OR site:portalebambini.it ${wsResult.topic||wsResult.title} laboratorio lavoretto scheda`)}`} target="_blank" rel="noreferrer">📚 Schede pronte (PianetaBambini / MaestraMary)</a>
+      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?q=${encodeURIComponent(`lavoretto creativo ${wsResult.topic||wsResult.title} scuola primaria passo passo`)}`} target="_blank" rel="noreferrer">🧩 Idee lavoretti passo-passo</a>
+      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.pinterest.it/search/pins/?q=${encodeURIComponent(`lavoretto ${wsResult.topic||wsResult.title} scuola primaria`)}`} target="_blank" rel="noreferrer">📌 Ispirazioni visive (Pinterest)</a>
     </div>
     <LocalMapPicker value={wsResult.supportMaps||[]} onChange={supportMaps=>setWsResult(r=>({...r,supportMaps}))}/>
   </div>
