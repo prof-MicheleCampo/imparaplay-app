@@ -235,7 +235,24 @@ const DIFFERENTIATED_LAB_PRESETS = [
   }
 ];
 
-function buildAgentInstructionBlock({ roleId, customRole, taskId, customTask, extraNotes }
+function buildAgentInstructionBlock({ roleId, customRole, taskId, customTask, extraNotes }) {
+  const roleObj = AGENT_ROLE_OPTIONS.find(r => r.id === roleId) || AGENT_ROLE_OPTIONS[0];
+  const resolvedRole = roleId === "custom"
+    ? (String(customRole || "").trim() ? `Ruolo richiesto dal docente: ${String(customRole).trim()}.` : "Ruolo richiesto dal docente: docente specializzato della disciplina.")
+    : `${roleObj.prompt} (${roleObj.label}).`;
+  const taskPool = [...AGENT_TASK_OPTIONS.live, ...AGENT_TASK_OPTIONS.study];
+  const taskObj = taskPool.find(x => x.id === taskId);
+  const resolvedTask = taskId === "custom"
+    ? (String(customTask || "").trim() ? `Tipo di consegna richiesta: ${String(customTask).trim()}.` : "Tipo di consegna richiesta: consegna chiara e strutturata per la classe.")
+    : (taskObj ? `Tipo di consegna richiesta: ${taskObj.label}. ${taskObj.prompt}` : "");
+  const cleanExtra = String(extraNotes || "").trim();
+  return [
+    "[AGENTE PROGRAMMATO DAL DOCENTE]",
+    resolvedRole,
+    resolvedTask,
+    cleanExtra ? `Indicazioni aggiuntive dell'Agente: ${cleanExtra}` : ""
+  ].filter(Boolean).join(" ");
+}
 
 const UDA_TASK_OPTIONS = [
   { id: "uda_interdisciplinare", label: "UDA interdisciplinare con Compito di realtà e Rubrica", prompt: "Progetta una Unità di Apprendimento (UDA) completa e interdisciplinare: includi Titolo, Contesto e destinatari, Competenze chiave europee e disciplinari, Prerequisiti, Articolazione in fasi (con tempi, metodologie e strumenti), Compito di realtà / Prodotto finale, Adattamenti inclusivi (obiettivi minimi / BES / DSA) e Rubrica di valutazione su 4 livelli." },
@@ -403,24 +420,6 @@ function buildOptionalRoleInstruction(roleId, customRole) {
   }
   const found = AGENT_ROLE_OPTIONS.find(r => r.id === roleId);
   return found ? `[RUOLO AI RICHIESTO DAL DOCENTE: ${found.label}. ${found.prompt}]` : "";
-}
-) {
-  const roleObj = AGENT_ROLE_OPTIONS.find(r => r.id === roleId) || AGENT_ROLE_OPTIONS[0];
-  const resolvedRole = roleId === "custom"
-    ? (String(customRole || "").trim() ? `Ruolo richiesto dal docente: ${String(customRole).trim()}.` : "Ruolo richiesto dal docente: docente specializzato della disciplina.")
-    : `${roleObj.prompt} (${roleObj.label}).`;
-  const taskPool = [...AGENT_TASK_OPTIONS.live, ...AGENT_TASK_OPTIONS.study];
-  const taskObj = taskPool.find(x => x.id === taskId);
-  const resolvedTask = taskId === "custom"
-    ? (String(customTask || "").trim() ? `Tipo di consegna richiesta: ${String(customTask).trim()}.` : "Tipo di consegna richiesta: consegna chiara e strutturata per la classe.")
-    : (taskObj ? `Tipo di consegna richiesta: ${taskObj.label}. ${taskObj.prompt}` : "");
-  const cleanExtra = String(extraNotes || "").trim();
-  return [
-    "[AGENTE PROGRAMMATO DAL DOCENTE]",
-    resolvedRole,
-    resolvedTask,
-    cleanExtra ? `Indicazioni aggiuntive dell'Agente: ${cleanExtra}` : ""
-  ].filter(Boolean).join(" ");
 }
 
 
