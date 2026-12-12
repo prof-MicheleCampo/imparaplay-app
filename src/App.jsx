@@ -564,7 +564,7 @@ function exportHtmlDocument(activity,teacher=false){
  let body=`<h1>${title}</h1><p><b>Obiettivo:</b> ${goal}</p><p><b>Studente:</b> ${exportEscape(activity.profile||"—")}</p>`;
  if(activity.content && ["study_summary","study_set","quiz"].includes(activity.type)){body+=`<section class="study-summary"><h2>Riassunto</h2><div>${sanitizeRichHtml(activity.contentHtml||plainTextToRichHtml(activity.content||""))}</div></section>`;}
  const attachedMaps=activity.supportMaps?.length?activity.supportMaps:(activity.supportMap?[activity.supportMap]:[]);
- if(attachedMaps.length){body+=`<section class="support-maps"><h2>Mappe di supporto</h2>${attachedMaps.map((map,i)=>{const src=String(map.dataUrl||map.thumbnail||map.url||"");const isDataImage=/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src);const isRemoteImage=/^https?:\/\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(src);const image=isDataImage||isRemoteImage||String(map.type||"").startsWith("image/");const isPdf=map.type==="application/pdf"||/\.pdf($|\?)/i.test(map.name||"")||/^data:application\/pdf/i.test(src);return `<article class="map-item"><h3>${i+1}. ${exportEscape(map.name||"Mappa allegata")}</h3>${image?`<img src="${src}" alt="${exportEscape(map.name||"Mappa")}">`:isPdf?`<p class="map-pdf">Documento PDF allegato: <a href="${src}" target="_blank" rel="noopener">Apri ${exportEscape(map.name||"il PDF")}</a></p>`:`<p>${exportEscape(map.name||"Materiale allegato")}</p>`}</article>`}).join("")}</section>`;}
+ if(attachedMaps.length){body+=`<section class="support-maps"><h2>Mappe di supporto</h2>${attachedMaps.map((map,i)=>{const src=String(map.dataUrl||map.thumbnail||map.url||"");const isDataImage=/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);(base64|charset=utf-8),/i.test(src);const isRemoteImage=/^https?:\/\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(src);const image=isDataImage||isRemoteImage||String(map.type||"").startsWith("image/");const isPdf=map.type==="application/pdf"||/\.pdf($|\?)/i.test(map.name||"")||/^data:application\/pdf/i.test(src);return `<article class="map-item"><h3>${i+1}. ${exportEscape(map.name||"Mappa allegata")}</h3>${image?`<img src="${src}" alt="${exportEscape(map.name||"Mappa")}">`:isPdf?`<p class="map-pdf">Documento PDF allegato: <a href="${src}" target="_blank" rel="noopener">Apri ${exportEscape(map.name||"il PDF")}</a></p>`:`<p>${exportEscape(map.name||"Materiale allegato")}</p>`}</article>`}).join("")}</section>`;}
  if(activity.type==="guided_lesson"||activity.type==="live_lesson"){body+=(activity.lessonPlan||[]).map((step,i)=>`<section class="lesson-step"><div class="lesson-step-head"><span class="lesson-step-title">${i+1}. ${exportEscape(step.title||`Tappa ${i+1}`)}</span><span class="lesson-step-badge">${step.type==="feedback"?"Feedback":"Mini-lezione"} · ${step.durationMinutes||3} min</span></div>${(step.contentHtml||step.content||step.instructions)?`<div class="lesson-step-body study-summary">${sanitizeRichHtml(step.contentHtml||plainTextToRichHtml(step.content||step.instructions||""))}</div>`:""}${(step.questions||[]).map((q,j)=>`<section class="print-question"><div class="print-question-head"><span class="print-question-num">${j+1}.</span><div class="print-question-text">${q.questionHtml?sanitizeRichHtml(q.questionHtml):exportEscape(q.question||"")}</div></div><div class="answer-list">${(q.options||[]).map((o,k)=>`<div class="answer-option"><span class="answer-letter">${String.fromCharCode(65+k)}.</span><span class="answer-text">${exportEscape(o)}</span>${teacher&&k===q.correctIndex?`<span class="answer-correct">✓</span>`:""}</div>`).join("")}</div>${teacher&&q.explanation?`<p class="key"><b>Spiegazione:</b> ${exportEscape(q.explanation)}</p>`:""}</section>`).join("")}</section>`).join("");}
  else if(activity.type==="language_exercises"&&activity.questions?.length){body+=`<h2 style="border-bottom:1px solid #cbd5e1;padding-bottom:6px">Esercizi di lingua${activity.grammarFocus?` · ${exportEscape(activity.grammarFocus)}`:""}</h2>`+activity.questions.map((q,i)=>`<section class="q print-question">${q.instruction?`<p style="margin:0 0 4px;font-size:9.5pt;font-weight:700;color:#2459a6;text-transform:uppercase">${exportEscape(q.instruction)}</p>`:""}<div class="print-question-head"><span class="print-question-num">${i+1}.</span><div class="print-question-text">${exportEscape(q.q||"")}</div></div>${q.mode==="choice"&&q.options?.length?`<div class="answer-list">${q.options.map((o,j)=>`<div class="answer-option"><span class="answer-letter">${String.fromCharCode(65+j)}.</span><span class="answer-text">${exportEscape(o)}</span>${teacher&&j===Number(q.answer)?`<span class="answer-correct">✓</span>`:""}</div>`).join("")}</div>`:`<p style="margin:8px 0 4px;color:#334155">Risposta: ${teacher?`<b style="color:#15803d">${exportEscape(q.answerText||(q.options||[])[Number(q.answer)]||"")}</b>`:"________________________________________________"}</p>`}${q.hint&&!teacher?`<p class="hint"><b>Suggerimento:</b> ${exportEscape(q.hint)}</p>`:""}${teacher&&q.explanation?`<p class="key"><b>Spiegazione:</b> ${exportEscape(q.explanation)}</p>`:""}</section>`).join("");}
  else if(activity.questions?.length&&activity.type!=="math"){body+=activity.questions.map((q,i)=>`<section class="q print-question"><div class="print-question-head"><span class="print-question-num">${i+1}.</span><div class="print-question-text">${q.qHtml?sanitizeRichHtml(q.qHtml):exportEscape(q.q||"")}</div></div><div class="answer-list">${(q.options||[]).map((o,j)=>`<label class="answer-option"><span class="answer-check"><input type="${q.kind==="multiple"?"checkbox":"radio"}" name="q${i}" value="${j}"></span><span class="answer-letter">${String.fromCharCode(65+j)}.</span><span class="answer-text">${exportEscape(o)}</span></label>`).join("")}</div>${q.hint?`<p class="hint"><b>Aiuto:</b> ${exportEscape(q.hint)}</p>`:""}${teacher?`<p class="key"><b>Risposta corretta:</b> ${(q.answers||[q.answer]).map(j=>exportEscape(q.options?.[j]||"" )).join(", ")}</p>`:""}</section>`).join("");}
@@ -2138,6 +2138,16 @@ export default function App(){
   const [wsBusy,setWsBusy]=useState(false);
   const [wsError,setWsError]=useState("");
   const [wsResult,setWsResult]=useState(null);
+  const [wsVisualTab,setWsVisualTab]=useState("ai_img");
+  const [wsAiImgUrl,setWsAiImgUrl]=useState("");
+  const [wsAiImgLabel,setWsAiImgLabel]=useState("");
+  const [wsAiImgBusy,setWsAiImgBusy]=useState(false);
+  const [wsSvgBusy,setWsSvgBusy]=useState(false);
+  const [wsSvgHtml,setWsSvgHtml]=useState("");
+  const [wsWebQuery,setWsWebQuery]=useState("");
+  const [wsWebBusy,setWsWebBusy]=useState(false);
+  const [wsWebImages,setWsWebImages]=useState([]);
+  const [wsVisualErr,setWsVisualErr]=useState("");
   const [studySourceMode,setStudySourceMode]=useState("topic");
   const [studyCreationType,setStudyCreationType]=useState("");
   const [showStudyCreateChoice,setShowStudyCreateChoice]=useState(false);
@@ -3005,7 +3015,7 @@ export default function App(){
   };
   const generatePracticalWorkshop=async()=>{
     if(!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci il tema del laboratorio pratico oppure seleziona un documento.";setWsError(msg);notify(msg);return;}
-    setWsBusy(true);setWsError("");setWsResult(null);
+    setWsBusy(true);setWsError("");setWsResult(null);setWsAiImgUrl("");setWsSvgHtml("");setWsWebImages([]);setWsVisualErr("");
     notify("Generazione del laboratorio pratico in corso…");
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
@@ -3052,6 +3062,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       if(!data.summary)throw new Error("L'AI non ha restituito il laboratorio pratico. Riprova.");
       const formattedHtml=data.summaryHtml?sanitizeRichHtml(data.summaryHtml):plainTextToRichHtml(data.summary);
       setWsResult({title:data.title||`Laboratorio · ${wsTopic||wsArea}`,topic:wsTopic.trim()||wsArea,content:data.summary,contentHtml:formattedHtml,area:wsArea,duration:wsDuration,schoolOrder:wsSchoolOrder,language:wsLanguage,supportMaps:[]});
+      setWsWebQuery(wsTopic.trim()||wsArea);
       notify("Laboratorio pratico pronto! Puoi modificarlo, stamparlo, salvarlo o assegnarlo.");
     }catch(e){
       const msg=e.message||"Generazione laboratorio pratico non riuscita.";
@@ -3059,6 +3070,81 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       notify(msg);
     }
     finally{setWsBusy(false);}
+  };
+  const generateWsAiImage=(style="craft")=>{
+    if(!wsResult)return;
+    setWsVisualErr("");
+    setWsAiImgBusy(true);
+    const subj=String(wsResult.topic||wsResult.title||"lavoretto scuola primaria").trim();
+    const prompt=style==="coloring"
+      ? `simple black and white coloring page outline for primary school children, thick clean black lines, pure white background, no shading, printable worksheet: ${subj}`
+      : `finished handmade paper craft project on a wooden school desk, primary school children art workshop, bright natural daylight, clear step by step craft model: ${subj}`;
+    const seed=Math.floor(Math.random()*100000);
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=576&nologo=true&seed=${seed}`;
+    setWsAiImgLabel(style==="coloring"?`Disegno da colorare · ${subj}`:`Anteprima lavoretto · ${subj}`);
+    setWsAiImgUrl(url);
+  };
+  const generateWsSvgTemplate=async()=>{
+    if(!wsResult||wsSvgBusy)return;
+    setWsSvgBusy(true);setWsVisualErr("");setWsSvgHtml("");
+    try{
+      const subj=String(wsResult.topic||wsResult.title||"Laboratorio pratico").trim();
+      const resp=await apiFetch("/api/generate-simulation",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          subject:"Arte e Tecnologia",
+          topic:`Crea UNA scheda stampabile in bianco e nero (sfondo #ffffff, linee nere nitide) con 2 grandi disegni SVG vettoriali per il laboratorio "${subj}": 1) Schema costruttivo con linee continue di taglio e linee tratteggiate di piega e misure chiare; 2) Sagome pronte da ritagliare e colorare per bambini di scuola primaria. Niente animazioni, niente bottoni complessi, solo grafica SVG pulita ad alto contrasto pronta per la stampa A4.`,
+          goal:`Cartamodello e schema visivo stampabile per ${subj}`,
+          schoolOrder:wsResult.schoolOrder||"Scuola primaria"
+        })
+      });
+      const d=await resp.json().catch(()=>({}));
+      if(!resp.ok||!d.html)throw new Error(d.error||"Generazione schema SVG non riuscita.");
+      setWsSvgHtml(d.html);
+      notify("Schema e cartamodello SVG pronti! Puoi stamparli o allegarli al PDF.");
+    }catch(e){
+      setWsVisualErr(e.message||"Impossibile generare lo schema SVG.");
+    }finally{setWsSvgBusy(false);}
+  };
+  const attachWsSvgToPdf=()=>{
+    if(!wsSvgHtml||!wsResult)return;
+    const match=wsSvgHtml.match(/<svg[\s\S]*?<\/svg>/i);
+    if(!match){
+      const w=window.open("","_blank");
+      if(w){w.document.write(wsSvgHtml);w.document.close();w.onload=()=>w.print();}
+      return;
+    }
+    let svgCode=match[0];
+    if(!/xmlns=/.test(svgCode))svgCode=svgCode.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');
+    const dataUrl="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgCode);
+    setWsResult(r=>({...r,supportMaps:[...(r.supportMaps||[]),{name:`Schema e Sagome · ${r.title}`,type:"image/svg+xml",dataUrl}]}));
+    notify("Schema SVG allegato al PDF del laboratorio!");
+  };
+  const searchWsWebImages=async()=>{
+    const q=String(wsWebQuery||wsResult?.topic||wsResult?.title||"").trim();
+    if(!q)return;
+    setWsWebBusy(true);setWsVisualErr("");
+    try{
+      const url=`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|mime&iiurlwidth=480&format=json&origin=*`;
+      const resp=await fetch(url);
+      const data=await resp.json().catch(()=>({}));
+      const pages=Object.values(data?.query?.pages||{});
+      const imgs=pages.map(p=>{
+        const info=p.imageinfo?.[0];
+        if(!info||!info.url)return null;
+        if(!/^image\/(jpeg|png|webp|svg\+xml)/i.test(info.mime||""))return null;
+        return {title:String(p.title||"").replace(/^File:/i,""),thumb:info.thumburl||info.url,url:info.thumburl||info.url,mime:info.mime||"image/jpeg"};
+      }).filter(Boolean).slice(0,6);
+      setWsWebImages(imgs);
+      if(!imgs.length)setWsVisualErr("Nessuna immagine trovata su Wikimedia per queste parole: prova con parole più semplici (es. 'foglia ulivo' o 'albero abete').");
+    }catch(e){
+      setWsVisualErr("Ricerca immagini temporaneamente non disponibile.");
+    }finally{setWsWebBusy(false);}
+  };
+  const attachWsVisualToPdf=(name,imgUrl,mime="image/jpeg")=>{
+    if(!imgUrl||!wsResult)return;
+    setWsResult(r=>({...r,supportMaps:[...(r.supportMaps||[]),{name,type:mime,url:imgUrl,dataUrl:imgUrl}]}));
+    notify(`«${name}» aggiunta al PDF del laboratorio!`);
   };
   const createStudyMaterial=async(creationType,outputOverride=null)=>{
     if(studySourceMode==="topic"&&!studyTopic.trim())return setStudyError("Inserisci prima l'argomento da sviluppare.");
@@ -4121,18 +4207,60 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       <button type="button" className="primary" onClick={()=>publishToSharedResources({id:`ws-${wsResult.title}`,type:"study_summary",title:wsResult.title,goal:`Laboratorio pratico · ${wsResult.area} (${wsResult.duration})`,schoolOrder:wsResult.schoolOrder,language:wsResult.language,content:wsResult.content,contentHtml:wsResult.contentHtml,supportMaps:wsResult.supportMaps||[]})}>🌐 Condividi</button>
     </div>
   </div>
-  <div style={{padding:14,borderRadius:12,background:"#f8fbff",border:"1.5px solid #93c5fd",display:"grid",gap:10}}>
+  <div style={{padding:14,borderRadius:14,background:"#f8fbff",border:"1.5px solid #93c5fd",display:"grid",gap:12}}>
     <div>
-      <b style={{color:"#17365d",fontSize:14}}>🎨 Risorse già pronte e link diretti da stampare per questo laboratorio</b>
-      <div style={{fontSize:12.5,color:"#475569",marginTop:2}}>Apri subito disegni in bianco e nero, sagome da ritagliare, lavoretti e schede pronte su siti didattici per la Primaria. Salva i file che preferisci e allegali qui sotto per stamparli insieme alla guida in un unico PDF.</div>
+      <b style={{color:"#17365d",fontSize:14.5}}>🎨 Anteprima visiva, Cartamodelli e Immagini (tutto a 0 € · scegli cosa usare)</b>
+      <div style={{fontSize:12.5,color:"#475569",marginTop:2}}>Visualizza subito cosa devono realizzare i bambini, genera sagome SVG da ritagliare oppure cerca immagini reali in rete. Tutto ciò che alleghi finisce automaticamente nel PDF pronto da stampare.</div>
     </div>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`disegno da colorare ${wsResult.topic||wsResult.title} scuola primaria bianco e nero`)}`} target="_blank" rel="noreferrer">🖍️ Disegni da colorare (B/N)</a>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`sagoma cartamodello da ritagliare ${wsResult.topic||wsResult.title} primaria`)}`} target="_blank" rel="noreferrer">✂️ Sagome e cartamodelli</a>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?q=${encodeURIComponent(`site:pianetabambini.it OR site:maestramary.altervista.org OR site:portalebambini.it ${wsResult.topic||wsResult.title} laboratorio lavoretto scheda`)}`} target="_blank" rel="noreferrer">📚 Schede pronte (PianetaBambini / MaestraMary)</a>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.google.com/search?q=${encodeURIComponent(`lavoretto creativo ${wsResult.topic||wsResult.title} scuola primaria passo passo`)}`} target="_blank" rel="noreferrer">🧩 Idee lavoretti passo-passo</a>
-      <a className="secondary" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5}} href={`https://www.pinterest.it/search/pins/?q=${encodeURIComponent(`lavoretto ${wsResult.topic||wsResult.title} scuola primaria`)}`} target="_blank" rel="noreferrer">📌 Ispirazioni visive (Pinterest)</a>
+    <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
+      <button type="button" className={wsVisualTab==="ai_img"?"small-primary":"secondary"} style={{fontSize:12.5}} onClick={()=>setWsVisualTab("ai_img")}>✨ 1. Anteprima AI (Lavoretto / B&N)</button>
+      <button type="button" className={wsVisualTab==="svg"?"small-primary":"secondary"} style={{fontSize:12.5}} onClick={()=>setWsVisualTab("svg")}>📐 2. Schema & Sagome SVG (AI)</button>
+      <button type="button" className={wsVisualTab==="web"?"small-primary":"secondary"} style={{fontSize:12.5}} onClick={()=>setWsVisualTab("web")}>🌐 3. Cerca immagini in rete</button>
     </div>
+    {wsVisualErr&&<p role="alert" style={{margin:0,fontSize:12.5,color:"#b42318",background:"#fff1f0",padding:"8px 10px",borderRadius:8}}>{wsVisualErr}</p>}
+    {wsVisualTab==="ai_img"&&<div style={{display:"grid",gap:10,padding:12,borderRadius:10,background:"#fff",border:"1px solid #dbeafe"}}>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <button type="button" className="primary" style={{fontSize:13}} onClick={()=>generateWsAiImage("craft")}>🖼️ Genera anteprima lavoretto finito</button>
+        <button type="button" className="secondary" style={{fontSize:13}} onClick={()=>generateWsAiImage("coloring")}>🖍️ Genera disegno da colorare (B/N)</button>
+      </div>
+      {wsAiImgUrl&&<div style={{display:"grid",gap:8}}>
+        {wsAiImgBusy&&<small style={{color:"#1d4ed8",fontWeight:700}}>⏳ Generazione immagine in corso (qualche secondo)…</small>}
+        <img src={wsAiImgUrl} alt={wsAiImgLabel} onLoad={()=>setWsAiImgBusy(false)} onError={()=>{setWsAiImgBusy(false);setWsVisualErr("L'immagine AI ha impiegato troppo tempo: riprova cliccando di nuovo il pulsante.");}} style={{maxWidth:"100%",maxHeight:340,objectFit:"contain",borderRadius:10,border:"1px solid #cbd5e1",background:"#f8fafc"}}/>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button type="button" className="small-primary" onClick={()=>attachWsVisualToPdf(wsAiImgLabel||wsResult.title,wsAiImgUrl,"image/jpeg")}>+ Allega questa immagine al PDF</button>
+          <a className="secondary" style={{textDecoration:"none",fontSize:12.5,display:"inline-flex",alignItems:"center"}} href={wsAiImgUrl} target="_blank" rel="noreferrer">Apri a schermo intero</a>
+        </div>
+      </div>}
+    </div>}
+    {wsVisualTab==="svg"&&<div style={{display:"grid",gap:10,padding:12,borderRadius:10,background:"#fff",border:"1px solid #dbeafe"}}>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+        <button type="button" className="primary" style={{fontSize:13}} disabled={wsSvgBusy} onClick={generateWsSvgTemplate}>{wsSvgBusy?"⏳ Disegno lo schema e le sagome SVG…":"📐 Genera Schema di taglio + Sagome SVG (AI)"}</button>
+        {wsSvgHtml&&<>
+          <button type="button" className="small-primary" onClick={attachWsSvgToPdf}>+ Allega al PDF del laboratorio</button>
+          <button type="button" className="secondary" onClick={()=>{const w=window.open("","_blank");if(w){w.document.write(wsSvgHtml);w.document.close();w.onload=()=>w.print();}}}>🖨️ Stampa solo cartamodello</button>
+        </>}
+      </div>
+      {wsSvgHtml&&<iframe title="Anteprima cartamodello SVG" srcDoc={wsSvgHtml} style={{width:"100%",height:360,border:"1px solid #cbd5e1",borderRadius:10,background:"#fff"}}/>}
+    </div>}
+    {wsVisualTab==="web"&&<div style={{display:"grid",gap:10,padding:12,borderRadius:10,background:"#fff",border:"1px solid #dbeafe"}}>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <input value={wsWebQuery} onChange={e=>setWsWebQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")searchWsWebImages();}} placeholder="Es. ramo ulivo, albero abete, origami, orologio cartone…" style={{flex:"1 1 220px",minWidth:0,padding:"9px 11px",border:"1px solid #cbd5e1",borderRadius:8}}/>
+        <button type="button" className="primary" disabled={wsWebBusy} onClick={searchWsWebImages}>{wsWebBusy?"⏳ Cerco…":"🔍 Cerca immagini adesso"}</button>
+      </div>
+      {wsWebImages.length>0&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:10}}>
+        {wsWebImages.map((img,i)=><div key={i} style={{border:"1px solid #e2e8f0",borderRadius:10,padding:8,display:"grid",gap:6,background:"#f8fafc"}}>
+          <img src={img.thumb} alt={img.title} style={{width:"100%",height:110,objectFit:"contain",background:"#fff",borderRadius:6}}/>
+          <small style={{fontSize:11,color:"#475569",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={img.title}>{img.title}</small>
+          <button type="button" className="small-primary" style={{fontSize:11.5,padding:"5px 8px"}} onClick={()=>attachWsVisualToPdf(img.title||`Immagine ${i+1}`,img.url,img.mime)}>+ Allega al PDF</button>
+        </div>)}
+      </div>}
+      <div style={{display:"flex",gap:7,flexWrap:"wrap",paddingTop:6,borderTop:"1px solid #eef2f7"}}>
+        <a className="secondary" style={{textDecoration:"none",fontSize:12}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`disegno da colorare ${wsResult.topic||wsResult.title} scuola primaria bianco e nero`)}`} target="_blank" rel="noreferrer">🖍️ Google B/N</a>
+        <a className="secondary" style={{textDecoration:"none",fontSize:12}} href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`sagoma cartamodello da ritagliare ${wsResult.topic||wsResult.title} primaria`)}`} target="_blank" rel="noreferrer">✂️ Google Sagome</a>
+        <a className="secondary" style={{textDecoration:"none",fontSize:12}} href={`https://www.google.com/search?q=${encodeURIComponent(`site:pianetabambini.it OR site:maestramary.altervista.org OR site:portalebambini.it ${wsResult.topic||wsResult.title} laboratorio lavoretto scheda`)}`} target="_blank" rel="noreferrer">📚 PianetaBambini / MaestraMary</a>
+        <a className="secondary" style={{textDecoration:"none",fontSize:12}} href={`https://www.pinterest.it/search/pins/?q=${encodeURIComponent(`lavoretto ${wsResult.topic||wsResult.title} scuola primaria`)}`} target="_blank" rel="noreferrer">📌 Pinterest</a>
+      </div>
+    </div>}
     <LocalMapPicker value={wsResult.supportMaps||[]} onChange={supportMaps=>setWsResult(r=>({...r,supportMaps}))}/>
   </div>
   <Field label="Titolo del laboratorio"><input value={wsResult.title} onChange={e=>setWsResult(r=>({...r,title:e.target.value}))}/></Field>
