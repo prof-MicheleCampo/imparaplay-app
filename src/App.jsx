@@ -2899,20 +2899,24 @@ export default function App(){
 
   const generateEnglishReadingBg=async(cfg)=>{
     const mode=cfg.sourceMode||"topic";
-    if(mode==="topic"&&!String(cfg.topic||"").trim())return setEnglishState(s=>({...s,notice:"Inserisci prima il tema della lettura."}));
-    if(mode==="prompt"&&!String(cfg.prompt||"").trim()&&!(cfg.materials||[]).length)return setEnglishState(s=>({...s,notice:"Scrivi le indicazioni / prompt oppure seleziona almeno un file."}));
-    if(mode==="document"&&!(cfg.materials||[]).length)return setEnglishState(s=>({...s,notice:"Seleziona almeno un file caricato dall'archivio."}));
+    const hasTopic=Boolean(String(cfg.topic||"").trim());
+    const hasPrompt=Boolean(String(cfg.prompt||"").trim());
+    const hasFiles=Boolean((cfg.materials||[]).length);
+    if(mode==="topic"&&!hasTopic&&!hasPrompt)return setEnglishState(s=>({...s,notice:"Inserisci il tema oppure descrivi il testo che vuoi generare."}));
+    if(mode==="prompt"&&!hasPrompt&&!hasFiles)return setEnglishState(s=>({...s,notice:"Scrivi le indicazioni / prompt oppure seleziona almeno un file."}));
+    if(mode==="document"&&!hasFiles&&!hasPrompt)return setEnglishState(s=>({...s,notice:"Seleziona almeno un file dall'archivio oppure descrivi il testo che vuoi generare."}));
+    const effectiveMode=(mode==="document"&&!hasFiles&&hasPrompt)?"prompt":(mode==="topic"&&!hasTopic&&hasPrompt)?"prompt":mode;
     setEnglishState(s=>({...s,busy:true,notice:"",analysis:null}));
     setBgEnglishReady(false);
     try{
       const r=await apiFetch("/api/english/reading",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
-          sourceMode:mode,
+          sourceMode:effectiveMode,
           topic:cfg.topic,
           prompt:cfg.prompt,
           teacherInstructions:cfg.prompt,
-          materialNames:(cfg.materials||[]).map(x=>x.name),
+          materialNames:hasFiles?(cfg.materials||[]).map(x=>x.name):[],
           language:cfg.language,
           level:cfg.level,
           schoolOrder:cfg.schoolOrder,
@@ -2922,11 +2926,50 @@ export default function App(){
       });
       const d=await r.json().catch(()=>({}));
       if(!r.ok)throw new Error(d.error||`Errore (${r.status})`);
-      setEnglishState(s=>({...s,reading:d,transcript:"",busy:false,notice:"Attività linguistica pronta. Puoi ascoltarla, avviare la prova orale, salvarla o condividerla."}));
+      setEnglishState(s=>({...s,reading:d,transcript:"",busy:false,notice:"Attività linguistica pronta. Puoi ascoltarla, modificarla manualmente o con AI, avviare la prova orale, salvarla o condividerla."}));
       if(viewRef.current!=="english")setBgEnglishReady(true);
       notify("Laboratorio di lingue: attività pronta!");
     }catch(e){
       setEnglishState(s=>({...s,busy:false,notice:e.message||"Non è stato possibile creare l'attività linguistica."}));
+    }
+  };
+  const reviseEnglishReadingBg=async(cfg,editInstructions)=>{
+    const instr=String(editInstructions||"").trim();
+    if(!cfg?.reading?.text)return;
+    if(!instr)return setEnglishState(s=>({...s,notice:"Scrivi come vuoi modificare il testo (es. più semplice, più breve, in forma di dialogo…)."}));
+    setEnglishState(s=>({...s,busy:true,notice:""}));
+    try{
+      const revisionPrompt=`MODIFICA IL SEGUENTE TESTO DI LETTURA seguendo esattamente le indicazioni del docente.
+Titolo attuale: ${cfg.reading.title||""}
+Testo attuale:
+"""
+${cfg.reading.text}
+"""
+
+Indicazioni di modifica del docente: ${instr}
+
+Mantieni la lingua richiesta, aggiorna eventualmente titolo, vocabolario utile e domande di comprensione in modo coerente con il nuovo testo.`;
+      const r=await apiFetch("/api/english/reading",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          sourceMode:"prompt",
+          topic:cfg.reading.title||cfg.topic||"",
+          prompt:revisionPrompt,
+          teacherInstructions:revisionPrompt,
+          materialNames:[],
+          language:cfg.language,
+          level:cfg.level,
+          schoolOrder:cfg.schoolOrder,
+          studentType:cfg.studentType,
+          readingLength:cfg.readingLength
+        })
+      });
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(d.error||`Errore (${r.status})`);
+      setEnglishState(s=>({...s,reading:d,busy:false,notice:"Testo aggiornato con l'AI! Puoi ascoltarlo o modificarlo ulteriormente."}));
+      notify("Testo modificato con l'AI!");
+    }catch(e){
+      setEnglishState(s=>({...s,busy:false,notice:e.message||"Modifica con AI non riuscita."}));
     }
   };
   const analyzeEnglishSpeakingBg=async(cfg)=>{
@@ -4500,7 +4543,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         {view==="english"&&role==="teacher"&&<EnglishLab
           state={englishState}
           setState={setEnglishState}
-          onGenerate={generateEnglishReadingBg}
+          onGenerate={generateEnglishReadingBg} onRevise={reviseEnglishReadingBg}
           onGenerateExercises={generateEnglishExercisesBg}
           onAnalyze={analyzeEnglishSpeakingBg}
           profiles={profiles}
@@ -13474,7 +13517,7 @@ function LanguageExercisesPlayer({activity,onFinish,webcamPrefs={}}){
   </div>;
 }
 
-function EnglishLab({state,setState,onGenerate,onGenerateExercises,onAnalyze,profiles=[],onAssign=()=>{},onSave=()=>{},onShare,onSaveExercises=()=>{},onAssignExercises=()=>{},onShareExercises,onPlayExercises=()=>{},onReviewExercises=()=>{},onExportExercises=()=>{}}){
+function EnglishLab({state,setState,onGenerate,onRevise,onGenerateExercises,onAnalyze,profiles=[],onAssign=()=>{},onSave=()=>{},onShare,onSaveExercises=()=>{},onAssignExercises=()=>{},onShareExercises,onPlayExercises=()=>{},onReviewExercises=()=>{},onExportExercises=()=>{}}){
   const {
     labTab="reading",
     sourceMode="topic",topic="Daily routines",prompt="",materials=[],language="en",level="A1",
@@ -13487,6 +13530,8 @@ function EnglishLab({state,setState,onGenerate,onGenerateExercises,onAnalyze,pro
   const languageLocale={en:"en-US",it:"it-IT",es:"es-ES",fr:"fr-FR"};
   const [listening,setListening]=useState(false);
   const [speechState,setSpeechState]=useState("stopped");
+  const [editingReading,setEditingReading]=useState(false);
+  const [aiEditPrompt,setAiEditPrompt]=useState("");
   const recognitionRef=useRef(null);
   const recognitionSupported=typeof window!=="undefined"&&("SpeechRecognition" in window||"webkitSpeechRecognition" in window);
 
@@ -13507,7 +13552,7 @@ function EnglishLab({state,setState,onGenerate,onGenerateExercises,onAnalyze,pro
   const startListening=()=>{const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){patch({notice:"Riconoscimento vocale non supportato. Usa Chrome o Edge aggiornato, oppure scrivi la trascrizione nel campo."});return;}try{const rec=new Speech();rec.lang=languageLocale[language]||"en-US";rec.continuous=true;rec.interimResults=true;rec.onresult=(event)=>{let finalText="";for(let i=event.resultIndex||0;i<event.results.length;i++){if(event.results[i].isFinal)finalText+=event.results[i][0].transcript+" ";}if(finalText)setState(s=>({...s,transcript:(s.transcript+" "+finalText).trim()}));};rec.onerror=(event)=>patch({notice:`Problema durante l'ascolto: ${event.error}. Controlla i permessi del microfono.`});rec.onend=()=>setListening(false);recognitionRef.current=rec;rec.start();setListening(true);patch({notice:`Sto ascoltando in ${languageNames[language]}. Premi Ferma ascolto quando hai terminato.`});}catch(e){patch({notice:e.message||"Impossibile avviare il microfono."});}};
   const stopListening=()=>{try{recognitionRef.current?.stop();}catch{}setListening(false);};
   const panel={background:"#fff",border:"1px solid #dbe5f2",borderRadius:16,padding:18,boxShadow:"0 8px 24px rgba(15,40,80,.06)"};
-  const canGenerate=sourceMode==="topic"?Boolean(topic.trim()):sourceMode==="prompt"?Boolean(prompt.trim()||materials.length):Boolean(materials.length);
+  const canGenerate=sourceMode==="topic"?Boolean(topic.trim()||prompt.trim()):sourceMode==="prompt"?Boolean(prompt.trim()||materials.length):Boolean(materials.length||prompt.trim());
   const canGenerateEx=exSourceMode==="topic"?Boolean(String(exTopic||"").trim()):exSourceMode==="prompt"?Boolean(String(exPrompt||"").trim()||exMaterials.length):Boolean(exMaterials.length);
 
   const buildExPayload=()=>({
@@ -13537,14 +13582,17 @@ function EnglishLab({state,setState,onGenerate,onGenerateExercises,onAnalyze,pro
           <option value="document">Da uno o più file caricati (PDF, immagini, Word, PowerPoint)</option>
         </select>
       </Field>
-      {sourceMode==="topic"&&<Field label="Tema scelto dal docente"><input value={topic} onChange={e=>patch({topic:e.target.value})} placeholder="Es. school, food, hobbies, travel, daily routines"/></Field>}
-      {sourceMode==="prompt"&&<Field label="Prompt / indicazioni per l'AI"><textarea rows={4} value={prompt} onChange={e=>patch({prompt:e.target.value})} placeholder="Descrivi il dialogo o il testo da generare…" style={{width:"100%",padding:11,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field>}
+      {sourceMode==="topic"&&<>
+        <Field label="Tema scelto dal docente"><input value={topic} onChange={e=>patch({topic:e.target.value})} placeholder="Es. school, food, hobbies, travel, daily routines"/></Field>
+        <Field label="Descrivi il testo o il dialogo che vuoi generare (facoltativo, anche senza file)"><textarea rows={3} value={prompt} onChange={e=>patch({prompt:e.target.value})} placeholder="Es. Un dialogo semplice tra due amici al bar che ordinano la colazione, usa frasi brevi e il tempo presente…" style={{width:"100%",padding:10,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field>
+      </>}
+      {sourceMode==="prompt"&&<Field label="Descrivi il testo o il dialogo da generare (prompt docente)"><textarea rows={4} value={prompt} onChange={e=>patch({prompt:e.target.value})} placeholder="Descrivi nel dettaglio il testo, il dialogo, i personaggi, i tempi verbali o il lessico da includere…" style={{width:"100%",padding:11,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field>}
       {sourceMode==="document"&&<>
         <div style={{padding:12,border:"1px solid #e2e8f0",borderRadius:12,background:"#f8fafc"}}>
           <b style={{display:"block",marginBottom:6}}>File selezionati: {materials.length?materials.map(x=>x.name).join(" · "):"nessuno"}</b>
           <RemoteMaterials compact multiSelect actionLabel="Seleziona file" onUse={items=>patch({materials:Array.isArray(items)?items:[items].filter(Boolean),notice:""})}/>
         </div>
-        <Field label="Indicazioni sui file (facoltative)"><textarea rows={2} value={prompt} onChange={e=>patch({prompt:e.target.value})} placeholder="Es. Trasforma il testo del file in una lettura semplificata con domande di comprensione…" style={{width:"100%",padding:10,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field>
+        <Field label="Indicazioni sui file (oppure descrivi qui il testo se non hai caricato alcun file)"><textarea rows={3} value={prompt} onChange={e=>patch({prompt:e.target.value})} placeholder="Es. Trasforma il file in una lettura semplificata, oppure descrivi direttamente il testo che vuoi generare…" style={{width:"100%",padding:10,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field>
       </>}
       {sourceMode==="prompt"&&<details className="settings-card" style={{padding:10}}><summary style={{cursor:"pointer",fontWeight:700,fontSize:13}}>Allega anche file dall'archivio (facoltativo · {materials.length} selezionati)</summary><div style={{marginTop:8}}><RemoteMaterials compact multiSelect actionLabel="Seleziona" onUse={items=>patch({materials:Array.isArray(items)?items:[items].filter(Boolean)})}/></div></details>}
       <div className="form-grid">
@@ -13573,7 +13621,27 @@ function EnglishLab({state,setState,onGenerate,onGenerateExercises,onAnalyze,pro
           <span style={{fontSize:12,color:"#475569",fontWeight:700}}>Velocità: {Number(speechRate).toFixed(2)}×</span>
           <input aria-label="Velocità lettura" type="range" min="0.6" max="1.2" step="0.05" value={speechRate} onChange={e=>{patch({speechRate:Number(e.target.value)});if(window.speechSynthesis?.speaking)stopSpeech();}} style={{flex:"1 1 130px",minWidth:120,accentColor:"#0d9488"}}/>
         </div>
-        <div style={{fontSize:17,lineHeight:1.85,whiteSpace:"pre-wrap",padding:16,background:"#f8fafc",borderRadius:12,border:"1px solid #e2e8f0"}}>{reading.text}</div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+          <small style={{color:"#475569",fontWeight:700}}>Testo da leggere</small>
+          <button type="button" className="secondary" style={{fontSize:12,padding:"5px 10px"}} onClick={()=>setEditingReading(v=>!v)}>{editingReading?"✓ Fine modifica manuale":"✏️ Modifica testo manualmente"}</button>
+        </div>
+        {editingReading
+          ? <div style={{display:"grid",gap:10,padding:12,background:"#f8fafc",borderRadius:12,border:"1.5px solid #2563eb"}}>
+              <Field label="Titolo della lettura"><input value={reading.title||""} onChange={e=>patch({reading:{...reading,title:e.target.value}})}/></Field>
+              <Field label="Testo da leggere (modificabile liberamente)"><textarea rows={8} value={reading.text||""} onChange={e=>patch({reading:{...reading,text:e.target.value}})} style={{width:"100%",padding:12,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit",fontSize:15,lineHeight:1.7}}/></Field>
+              <small style={{color:"#475569"}}>Le modifiche vengono applicate subito anche alla lettura vocale (Play), alla prova orale, al salvataggio e alla condivisione.</small>
+            </div>
+          : <div style={{fontSize:17,lineHeight:1.85,whiteSpace:"pre-wrap",padding:16,background:"#f8fafc",borderRadius:12,border:"1px solid #e2e8f0"}}>{reading.text}</div>}
+        {onRevise&&<div style={{display:"grid",gap:8,padding:12,borderRadius:12,background:"#f8fbff",border:"1px solid #bfdbfe"}}>
+          <b style={{fontSize:13,color:"#17365d"}}>✨ Non sei soddisfatto? Modifica il testo con l'AI</b>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {["Rendilo più semplice e breve","Allungalo con più dettagli","Trasformalo in un dialogo","Usa frasi più brevi (DSA/BES)"].map(q=><button key={q} type="button" className="secondary" style={{fontSize:11.5,padding:"4px 9px"}} disabled={busy} onClick={()=>{setAiEditPrompt(q);onRevise(state,q);}}>{q}</button>)}
+          </div>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+            <input value={aiEditPrompt} onChange={e=>setAiEditPrompt(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&aiEditPrompt.trim()&&!busy){onRevise(state,aiEditPrompt);}}} placeholder="Es. Cambia argomento, rendilo più divertente, usa il passato semplice…" style={{flex:"1 1 220px",minWidth:0,padding:"9px 11px",border:"1px solid #cbd5e1",borderRadius:8}}/>
+            <button type="button" className="primary" style={{fontSize:12.5}} disabled={busy||!aiEditPrompt.trim()} onClick={()=>onRevise(state,aiEditPrompt)}>{busy?"⏳ Modifico…":"✨ Applica modifica AI"}</button>
+          </div>
+        </div>}
         {reading.vocabulary?.length>0&&<div><b>Parole utili</b><ul>{reading.vocabulary.map((x,i)=><li key={i}><b>{x.word}</b> – {x.meaning}</li>)}</ul></div>}
         {reading.questions?.length>0&&<div><b>Comprensione</b><ol>{reading.questions.map((x,i)=><li key={i}>{x}</li>)}</ol></div>}
       </section>
