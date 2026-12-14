@@ -3652,8 +3652,11 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         const fetchMathBatch=async(kind,wantedCount)=>{
           const directive=buildMathLevelDirective(targetSchoolOrder,genForm.level||"Base",subj,kind);
           const apiCount=Math.max(3,Math.min(10,wantedCount));
-          const enrichedGoal=`${String(baseGoal||"").slice(0,70)}. ${directive}`.slice(0,235);
-          const safeTopic=(kind==="problem"?`${String(baseTopic||"").slice(0,115)} — Problemi applicativi`:`${String(baseTopic||"").slice(0,115)} — Esercizi passo-passo`).slice(0,155);
+          const extraMathDetails=String(genForm.mathExerciseDetails||"").trim();
+          const detailsSnippet=extraMathDetails?` Argomenti ed esercizi richiesti: ${extraMathDetails.slice(0,160)}.`:"";
+          const enrichedGoal=`${String(baseGoal||"").slice(0,65)}.${detailsSnippet} ${directive}`.slice(0,340);
+          const topicCore=extraMathDetails?`${String(baseTopic||"").slice(0,75)} — ${extraMathDetails.slice(0,85)}`:String(baseTopic||"").slice(0,115);
+          const safeTopic=(kind==="problem"?`${topicCore} — Problemi applicativi`:`${topicCore} — Esercizi passo-passo`).slice(0,200);
           const srcPayload=useMaterial
             ? {materialName:chosenMaterialNames[0],materialNames:chosenMaterialNames,goal:enrichedGoal,subject:subj}
             : useSet
@@ -5000,7 +5003,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
             <option value="Chimica">Chimica</option>
             <option value="Elettronica / Elettrotecnica">Elettronica / Elettrotecnica</option>
           </select></Field>
-          <Field label={`Ambito di ${genForm.subject||"Matematica"}`}><select value="" onChange={e=>{if(e.target.value)setGenForm(v=>({...v,topic:e.target.value,goal:`Risolvere esercizi di ${e.target.value.toLowerCase()} con procedimento`}));}}>
+          <Field label={`Ambito di ${genForm.subject||"Matematica"}`}><select value={genForm.mathArea||""} onChange={e=>{const val=e.target.value;setGenForm(v=>({...v,mathArea:val,...(val?{topic:val,goal:`Risolvere esercizi di ${val.toLowerCase()} con procedimento`}:{})}));}}>
             <option value="">Scegli un ambito…</option>
             {genForm.subject==="Fisica"?<>
               <option value="Grandezze fisiche, unità di misura e notazione scientifica">Grandezze fisiche, unità di misura e notazione scientifica</option>
@@ -5052,6 +5055,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
             </>}
           </select></Field>
           <Field label={`Argomento specifico di ${genForm.subject||"Matematica"}`}><input value={genForm.topic} onChange={e=>setGenForm({...genForm,topic:e.target.value})} placeholder="Scrivi l'argomento specifico…"/></Field>
+          <div style={{gridColumn:"1 / -1"}}><Field label={`Descrizione argomenti ed esercizi da generare (${genForm.subject||"Matematica"} · facoltativo)`}><textarea rows={3} value={genForm.mathExerciseDetails||""} onChange={e=>setGenForm(v=>({...v,mathExerciseDetails:e.target.value}))} placeholder={genForm.subject==="Fisica"?"Es. 3 esercizi sul moto rettilineo uniforme con conversioni km/h ↔ m/s e 2 problemi sul piano inclinato senza attrito…":genForm.subject==="Chimica"?"Es. Calcolo della massa molare di H2SO4 e NaCl, bilanciamento di 3 reazioni e 1 problema sulla molarità…":genForm.subject==="Elettronica / Elettrotecnica"?"Es. Circuiti con 3 resistenze in serie e parallelo, calcolo corrente totale con legge di Ohm e potenza dissipata…":"Es. Espressioni con potenze e parentesi graffe, 2 equazioni di 1° grado con frazioni, problemi con percentuali e teorema di Pitagora…"} style={{width:"100%",padding:"9px 11px",borderRadius:10,border:"1.5px solid #93c5fd",font:"inherit",resize:"vertical"}}/></Field></div>
           <Field label="Obiettivo del ripasso"><input value={genForm.goal} onChange={e=>setGenForm({...genForm,goal:e.target.value})} placeholder="Es. Applicare le formule e verificare i risultati"/></Field>
         </>:<>
           <Field label="Materia"><input value={genForm.subject} onChange={e=>setGenForm({...genForm,subject:e.target.value})} placeholder="Es. Scienze, Storia, Diritto"/></Field>
