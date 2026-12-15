@@ -3511,6 +3511,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       "Matematica":{topic:isLab?"Grafico interattivo di una retta y = mx + q con slider per coefficiente angolare m e intercetta q":"Potenze ed espressioni",goal:isLab?"Osservare come cambiano pendenza e intersezione al variare di m e q":"Applicare le proprietà delle potenze e risolvere espressioni matematiche"},
       "Fisica":{topic:isLab?"Piano inclinato con attrito: mostra vettori forza peso, componente parallela, attrito e accelerazione":"Moto rettilineo uniforme e accelerato",goal:isLab?"Variare angolo e coefficiente di attrito e misurare accelerazione e tempo di discesa":"Applicare le leggi della cinematica e calcolare velocità, spazio e tempo"},
       "Chimica":{topic:isLab?"Legge dei gas perfetti (PV = nRT) con cilindro, pistone mobile, manometro e termometro":"Moli, massa molare e concentrazione delle soluzioni",goal:isLab?"Osservare la relazione tra pressione, volume e temperatura al variare dei parametri":"Eseguire calcoli stechiometrici e determinare le grandezze chimiche"},
+      "Scienze":{topic:isLab?"Simulazione interattiva del ciclo dell'acqua (evaporazione, condensazione, precipitazione e raccolta) con temperatura regolabile e fasi animate, oppure modello cliccabile della cellula e del corpo umano":"La cellula, gli apparati del corpo umano e i fenomeni naturali",goal:isLab?"Osservare il fenomeno naturale o esplorare la struttura della cellula e del corpo umano in modo interattivo":"Comprendere i fenomeni naturali, la struttura della cellula e il funzionamento del corpo umano"},
       "Elettronica / Elettrotecnica":{topic:isLab?"Partitore di tensione con 2 resistenze regolabili, generatore e voltmetro in uscita":"Legge di Ohm e resistenze in serie e parallelo",goal:isLab?"Calcolare e misurare la tensione di uscita Vout al variare di R1 e R2":"Calcolare tensione, corrente, resistenza equivalente e potenza elettrica"}
     }[subject]||{topic:isLab?"Simulazione interattiva di laboratorio":"Esercizi scientifici",goal:isLab?"Osservare il fenomeno e raccogliere misure":"Risolvere problemi scientifici con procedimento"};
     setGenForm(v=>({...v,profile:"",schoolOrder:v.schoolOrder||"Scuola secondaria di secondo grado - classe 1ª",type:isLab?"simulation":"math",subject,topic:defaults.topic,goal:defaults.goal,questionCount:["3","5","8","10"].includes(v.questionCount)?v.questionCount:"6",questionType:"single",mathMode:v.mathMode||"both",mathExerciseCount:Number(v.mathExerciseCount)||6,mathProblemCount:Number(v.mathProblemCount)||2,mathDeliveryMode:v.mathDeliveryMode||"guided",mathTutorEnabled:v.mathTutorEnabled!==false}));
@@ -4219,7 +4220,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v66 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v67 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -4574,6 +4575,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
             {subject:"Matematica",icon:CircleHelp,title:"Matematica",desc:"Aritmetica, potenze, algebra, equazioni, geometria, funzioni, analisi, statistica e probabilità."},
             {subject:"Fisica",icon:Activity,title:"Fisica",desc:"Misure ed errori, cinematica, dinamica, lavoro ed energia, fluidi, termodinamica, onde, ottica ed elettricità."},
             {subject:"Chimica",icon:Sparkles,title:"Chimica",desc:"Stati della materia, atomo, legami, nomenclatura, moli, stechiometria, soluzioni, gas perfetti e reazioni."},
+            {subject:"Scienze",icon:Globe2,title:"Scienze (Natura, Biologia & Corpo Umano)",desc:"Ciclo dell'acqua, fotosintesi, fenomeni naturali, struttura della cellula, apparati del corpo umano, ecosistemi e sistema solare."},
             {subject:"Elettronica / Elettrotecnica",icon:Lightbulb,title:"Elettronica / Elettrotecnica",desc:"Legge di Ohm, circuiti DC/AC, serie/parallelo, Kirchhoff, potenza, condensatori, diodi, transistor e digitale."}
           ].map(lab=><div className="quick-card" key={lab.subject} style={{display:"flex",flexDirection:"column",gap:10}}>
             <div style={{display:"flex",alignItems:"center",gap:12}}><div className="quick-icon"><lab.icon size={22}/></div><div style={{flex:1,minWidth:0}}><h3>{lab.title}</h3><p>{lab.desc}</p></div></div>
@@ -4585,7 +4587,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
           <div className="section-head" style={{marginTop:24}}>
             <div><h2>Simulazioni ed esercizi scientifici creati</h2><p>Tutti subito eseguibili anche se non assegnati, esportabili e condivisibili sulla piattaforma sorella.</p></div>
             <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-              {["all","Matematica","Fisica","Chimica","Elettronica / Elettrotecnica"].map(sub=><button key={sub} type="button" className={scienceFilter===sub?"small-primary":"secondary"} onClick={()=>setScienceFilter(sub)} style={{fontSize:12,padding:"6px 11px"}}>{sub==="all"?"Tutte le materie":sub}</button>)}
+              {["all","Matematica","Fisica","Chimica","Scienze","Elettronica / Elettrotecnica"].map(sub=><button key={sub} type="button" className={scienceFilter===sub?"small-primary":"secondary"} onClick={()=>setScienceFilter(sub)} style={{fontSize:12,padding:"6px 11px"}}>{sub==="all"?"Tutte le materie":sub}</button>)}
             </div>
           </div>
           <ActivityList activities={activities.filter(a=>(a.type==="math"||a.type==="simulation"||a.type==="voxel_world")&&(scienceFilter==="all"||String(a.subject||"Matematica").toLowerCase()===scienceFilter.toLowerCase()))} t={t} onApprove={approve} onPlay={startActivity} onDelete={deleteActivity} onReview={a=>{setReviewActivity(a);setView("review")}} onExport={exportActivity} onAssign={openAssign} onShare={publishToSharedResources} sharedSourceIds={sharedSourceIds} sharedBusyId={sharedBusyId}/>
@@ -4970,17 +4972,19 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         {genForm.type==="simulation"&&<Field label="Istruzioni aggiuntive sul laboratorio (facoltative)"><textarea rows={2} value={genForm.topic} onChange={e=>setGenForm({...genForm,topic:e.target.value})} placeholder="Es. Aggiungi cronometro, slider per la massa e tabella delle misure…"/></Field>}
       </div> : <div className="form-grid">
         {genForm.type==="simulation"?<>
-          <Field label="Disciplina scientifica"><select value={["Matematica","Fisica","Chimica","Elettronica / Elettrotecnica"].includes(genForm.subject)?genForm.subject:"Fisica"} onChange={e=>setGenForm(v=>({...v,subject:e.target.value}))}>
+          <Field label="Disciplina scientifica"><select value={["Matematica","Fisica","Chimica","Scienze","Elettronica / Elettrotecnica"].includes(genForm.subject)?genForm.subject:"Fisica"} onChange={e=>setGenForm(v=>({...v,subject:e.target.value}))}>
+            <option value="Scienze">Scienze (Natura, Biologia &amp; Corpo Umano)</option>
             <option value="Fisica">Fisica</option>
             <option value="Chimica">Chimica</option>
             <option value="Elettronica / Elettrotecnica">Elettronica / Elettrotecnica</option>
             <option value="Matematica">Matematica</option>
           </select></Field>
-          <div style={{gridColumn:"1 / -1"}}><Field label="Istruzioni per la simulazione di laboratorio *"><textarea rows={4} value={genForm.topic} onChange={e=>setGenForm({...genForm,topic:e.target.value})} placeholder="Descrivi nel dettaglio l'esperimento, gli strumenti da inserire (es. cronometro, voltmetro, termometro, slider, pulsanti, tabella misure) e cosa devono osservare gli studenti…" style={{width:"100%",padding:10,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field></div>
+          <div style={{gridColumn:"1 / -1"}}><Field label="Istruzioni per la simulazione di laboratorio *"><textarea rows={4} value={genForm.topic} onChange={e=>setGenForm({...genForm,topic:e.target.value})} placeholder={genForm.subject==="Scienze"?"Descrivi nel dettaglio il fenomeno naturale o il modello da esplorare (es. ciclo dell'acqua con slider temperatura/sole, struttura cliccabile della cellula animale/vegetale, apparato circolatorio o respiratorio del corpo umano)…":"Descrivi nel dettaglio l'esperimento, gli strumenti da inserire (es. cronometro, voltmetro, termometro, slider, pulsanti, tabella misure) e cosa devono osservare gli studenti…"} style={{width:"100%",padding:10,border:"1px solid #cbd5e1",borderRadius:9,font:"inherit"}}/></Field></div>
           <div style={{gridColumn:"1 / -1"}}><Field label="Obiettivo didattico (facoltativo)"><input value={genForm.goal} onChange={e=>setGenForm({...genForm,goal:e.target.value})} placeholder="Es. Comprendere il fenomeno variando i parametri e registrando i dati"/></Field></div>
         </>:genForm.type==="math"?<>
-          <Field label="Disciplina scientifica"><select value={["Matematica","Fisica","Chimica","Elettronica / Elettrotecnica"].includes(genForm.subject)?genForm.subject:"Matematica"} onChange={e=>setGenForm(v=>({...v,subject:e.target.value}))}>
+          <Field label="Disciplina scientifica"><select value={["Matematica","Fisica","Chimica","Scienze","Elettronica / Elettrotecnica"].includes(genForm.subject)?genForm.subject:"Matematica"} onChange={e=>setGenForm(v=>({...v,subject:e.target.value}))}>
             <option value="Matematica">Matematica</option>
+            <option value="Scienze">Scienze (Natura, Biologia &amp; Corpo Umano)</option>
             <option value="Fisica">Fisica</option>
             <option value="Chimica">Chimica</option>
             <option value="Elettronica / Elettrotecnica">Elettronica / Elettrotecnica</option>
@@ -5006,6 +5010,15 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
               <option value="Soluzioni: molarità, concentrazione percentuale e diluizioni">Soluzioni e concentrazioni</option>
               <option value="Acidi, basi e calcolo del pH">Acidi, basi e pH</option>
               <option value="Leggi dei gas perfetti e termochimica">Gas perfetti e termochimica</option>
+            </>:genForm.subject==="Scienze"?<>
+              <option value="Ciclo dell'acqua, atmosfera e fenomeni meteorologici">Ciclo dell'acqua, atmosfera e fenomeni naturali</option>
+              <option value="La cellula animale e vegetale: struttura e funzioni degli organelli">Struttura della cellula (animale e vegetale)</option>
+              <option value="Corpo umano: apparato digerente, respiratorio, circolatorio e nervoso">Corpo umano e principali apparati</option>
+              <option value="Sistema muscolo-scheletrico, organi di senso e salute">Apparato locomotore, organi di senso e salute</option>
+              <option value="Fotosintesi clorofilliana, regno vegetale ed ecosistemi">Fotosintesi, piante ed ecosistemi</option>
+              <option value="Sistema solare, moti della Terra, stagioni ed eclissi">Sistema solare, Terra, stagioni ed eclissi</option>
+              <option value="Rocce, vulcani, terremoti e tettonica delle placche">Scienze della Terra (vulcani, terremoti, rocce)</option>
+              <option value="Genetica, DNA, ereditarietà ed evoluzione">Genetica, DNA ed evoluzione</option>
             </>:genForm.subject==="Elettronica / Elettrotecnica"?<>
               <option value="Legge di Ohm: calcolo di tensione, corrente e resistenza">Legge di Ohm (V, I, R)</option>
               <option value="Resistenze in serie, in parallelo e circuiti misti">Resistenze in serie, parallelo e misti</option>
@@ -5037,7 +5050,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
             </>}
           </select></Field>
           <Field label={`Argomento specifico di ${genForm.subject||"Matematica"}`}><input value={genForm.topic} onChange={e=>setGenForm({...genForm,topic:e.target.value})} placeholder="Scrivi l'argomento specifico…"/></Field>
-          <div style={{gridColumn:"1 / -1"}}><Field label={`Descrizione argomenti ed esercizi da generare (${genForm.subject||"Matematica"} · facoltativo)`}><textarea rows={3} value={genForm.mathExerciseDetails||""} onChange={e=>setGenForm(v=>({...v,mathExerciseDetails:e.target.value}))} placeholder={genForm.subject==="Fisica"?"Es. 3 esercizi sul moto rettilineo uniforme con conversioni km/h ↔ m/s e 2 problemi sul piano inclinato senza attrito…":genForm.subject==="Chimica"?"Es. Calcolo della massa molare di H2SO4 e NaCl, bilanciamento di 3 reazioni e 1 problema sulla molarità…":genForm.subject==="Elettronica / Elettrotecnica"?"Es. Circuiti con 3 resistenze in serie e parallelo, calcolo corrente totale con legge di Ohm e potenza dissipata…":"Es. Espressioni con potenze e parentesi graffe, 2 equazioni di 1° grado con frazioni, problemi con percentuali e teorema di Pitagora…"} style={{width:"100%",padding:"9px 11px",borderRadius:10,border:"1.5px solid #93c5fd",font:"inherit",resize:"vertical"}}/></Field></div>
+          <div style={{gridColumn:"1 / -1"}}><Field label={`Descrizione argomenti ed esercizi da generare (${genForm.subject||"Matematica"} · facoltativo)`}><textarea rows={3} value={genForm.mathExerciseDetails||""} onChange={e=>setGenForm(v=>({...v,mathExerciseDetails:e.target.value}))} placeholder={genForm.subject==="Fisica"?"Es. 3 esercizi sul moto rettilineo uniforme con conversioni km/h ↔ m/s e 2 problemi sul piano inclinato senza attrito…":genForm.subject==="Chimica"?"Es. Calcolo della massa molare di H2SO4 e NaCl, bilanciamento di 3 reazioni e 1 problema sulla molarità…":genForm.subject==="Scienze"?"Es. Domande ed esercizi sulla struttura della cellula animale e vegetale, fasi del ciclo dell'acqua o funzionamento dell'apparato circolatorio…":genForm.subject==="Elettronica / Elettrotecnica"?"Es. Circuiti con 3 resistenze in serie e parallelo, calcolo corrente totale con legge di Ohm e potenza dissipata…":"Es. Espressioni con potenze e parentesi graffe, 2 equazioni di 1° grado con frazioni, problemi con percentuali e teorema di Pitagora…"} style={{width:"100%",padding:"9px 11px",borderRadius:10,border:"1.5px solid #93c5fd",font:"inherit",resize:"vertical"}}/></Field></div>
           <Field label="Obiettivo del ripasso"><input value={genForm.goal} onChange={e=>setGenForm({...genForm,goal:e.target.value})} placeholder="Es. Applicare le formule e verificare i risultati"/></Field>
         </>:<>
           <Field label="Materia"><input value={genForm.subject} onChange={e=>setGenForm({...genForm,subject:e.target.value})} placeholder="Es. Scienze, Storia, Diritto"/></Field>
@@ -5188,6 +5201,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     {showSimModal&&<Modal title="✨ Genera simulazione scientifica con AI" subtitle="Descrivi un esperimento di Fisica, Chimica, Elettronica/Elettrotecnica o Matematica: Gemini creerà un banco interattivo HTML5 pronto da usare." onClose={()=>setShowSimModal(false)}>
       <div className="form-grid">
         <Field label="Disciplina"><select value={simForm.subject} onChange={e=>setSimForm(v=>({...v,subject:e.target.value}))}>
+          <option value="Scienze">Scienze (Natura, Biologia &amp; Corpo Umano)</option>
           <option value="Fisica">Fisica</option>
           <option value="Chimica">Chimica</option>
           <option value="Elettronica / Elettrotecnica">Elettronica / Elettrotecnica</option>
