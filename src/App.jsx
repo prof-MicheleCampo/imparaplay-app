@@ -1609,7 +1609,7 @@ export default function App(){
     const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
     alert(isIos
       ? "Su iPhone e iPad (Safari): tocca l'icona Condividi (quadrato con freccia in alto) in basso e scegli «Aggiungi alla schermata Home»."
-      : "Su Android (Chrome): tocca i tre puntini (⋮) in alto a destra del browser e scegli «Installa app» oppure «Aggiungi a schermata Home».");
+      : "Su PC (Chrome/Edge): clicca l'icona di installazione nella barra degli indirizzi in alto a destra.\nSu Android (Chrome): tocca i tre puntini (⋮) e scegli «Installa app» o «Aggiungi a schermata Home».");
   };
   const toggleSidebar=()=>{
     if(typeof window!=="undefined"&&window.innerWidth<=960){
@@ -4053,7 +4053,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   if(!teacherAccess.authorized){
     const switchLoginMode=(m)=>{setLoginMode(m);setAccessNotice("");try{localStorage.setItem("imparaplay_login_mode",m);}catch{}};
     return <div style={{minHeight:"100vh",display:"grid",placeItems:"center",background:"#f3f6fb",padding:24,fontFamily:"inherit"}}><section style={{width:"min(460px,100%)",background:"white",border:"1px solid #e2e8f0",borderRadius:20,padding:28,boxShadow:"0 18px 50px rgba(15,40,80,.10)"}}><div style={{display:"flex",alignItems:"center",gap:12,marginBottom:18}}><div style={{background:"#eaf2ff",color:"#2563b8",borderRadius:14,padding:12}}><GraduationCap size={26}/></div><div><h1 style={{margin:0,color:"#17365d"}}>ImparaPlay</h1><small style={{color:"#64748b"}}>Accesso personale · Docenti e Studenti</small></div></div><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,padding:5,borderRadius:12,background:"#f1f5f9",marginBottom:16}}><button type="button" onClick={()=>switchLoginMode("teacher")} style={{padding:"10px 12px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:loginMode==="teacher"?"#2459a6":"transparent",color:loginMode==="teacher"?"#fff":"#475569"}}>👨‍🏫 Docente</button><button type="button" onClick={()=>switchLoginMode("student")} style={{padding:"10px 12px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:loginMode==="student"?"#16a34a":"transparent",color:loginMode==="student"?"#fff":"#475569"}}>🎒 Studente</button></div><h2 style={{margin:"6px 0"}}>{loginMode==="student"?"Accesso Studente":"Accesso Docente"}</h2><p style={{color:"#64748b",fontSize:14,marginTop:4}}>{loginMode==="student"?"Inserisci il nickname e la password consegnati dal tuo docente per svolgere i compiti assegnati.":"Inserisci email e password del tuo account docente per aprire il Laboratorio e la gestione classi."}</p><label className="field"><span>{loginMode==="student"?"Nickname":"Email"}</span><input type={loginMode==="student"?"text":"email"} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder={loginMode==="student"?"es. sdb_1d oppure marco.rossi":"docente@scuola.it"} autoComplete="username"/></label><label className="field"><span>Password</span><input type="password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} onKeyDown={e=>e.key==="Enter"&&loginTeacher()} autoComplete="current-password"/></label><button className="primary wide" disabled={accessBusy||!loginEmail.trim()||!loginPassword} onClick={loginTeacher}>{accessBusy?"Accesso in corso…":loginMode==="student"?"Entra nel tuo spazio studente →":"Accedi a ImparaPlay"}</button>{accessNotice&&<p role="alert" style={{marginTop:14,color:"#b42318",fontSize:13,fontWeight:600}}>{accessNotice}</p>}{!isStandaloneApp&&<div style={{marginTop:14,padding:12,borderRadius:12,background:"#eff6ff",border:"1.5px solid #93c5fd",display:"grid",gap:8}}>
-  <div style={{fontSize:12.5,color:"#1e3a8a",fontWeight:700}}>📲 Installa ImparaPlay App sul telefono o tablet</div>
+  <div style={{fontSize:12.5,color:"#1e3a8a",fontWeight:700}}>📲 Installa ImparaPlay App su PC, Tablet o Smartphone</div>
   <button type="button" className="secondary wide" onClick={triggerInstallApp} style={{borderColor:"#2563eb",color:"#1d4ed8",fontWeight:800}}>
     {installPromptEvent?"📲 Installa App adesso":"📲 Come installare sulla schermata Home"}
   </button>
@@ -4068,15 +4068,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   }
   const activeNavMeta=nav.find(([id])=>id===view);
   const activeSectionTitle=role==="student"?(view==="play"?(selectedActivity?.title||"Attività"):view==="results"?"Risultati":"Area Studente"):(view==="settings"?"Impostazioni":view==="review"?"Revisione attività":view==="evaluation"?"Valutazione & Feedback":(activeNavMeta?.[2]||"Gestionale"));
-  return <div className={`app-shell-outer app-preview-${appPreviewMode}`}>
-    <div className="app-desktop-guard">
-      <span>📱 <b>ImparaPlay App Gestionale</b> — progettata esclusivamente per <b>Smartphone e Tablet</b> (nessuna versione PC).</span>
-      <div className="app-guard-btns">
-        <button type="button" className={appPreviewMode==="tablet"?"active":""} onClick={()=>setAppPreviewMode("tablet")}>📱 Vista Tablet</button>
-        <button type="button" className={appPreviewMode==="phone"?"active":""} onClick={()=>setAppPreviewMode("phone")}>📲 Vista Smartphone</button>
-        <a href="https://impara-play.netlify.app" target="_blank" rel="noreferrer">Apri ImparaPlay Web →</a>
-      </div>
-    </div>
+  return <div className="app-shell-outer">
     <div className={`app app-gestionale ${rtl?"rtl":""} ${sidebarCollapsed?"sidebar-collapsed":""} ${mobileNavOpen?"mobile-nav-open":""}`}>
     <style>{`
       .app{display:flex;min-height:100vh;min-height:100dvh;width:100%;max-width:100vw;overflow-x:clip;background:#f4f7fb;}
@@ -4214,30 +4206,20 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         .app-bottom-btn.active{color:#1d4ed8;background:#eff6ff;}
       }
 
-      /* Protezione NO-PC (> 1180px): incornicia l'app in formato Tablet o Smartphone centrato */
+      /* Desktop / PC (> 1180px): layout a tutto schermo */
       @media(min-width:1181px){
-        .app-shell-outer{padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(160deg,#0f294a 0%,#1e3a5f 36%,#e8eef6 36%,#e8eef6 100%);}
-        .app-desktop-guard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(1024px,100%);padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12.5px;backdrop-filter:blur(6px);}
-        .app-guard-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-        .app-guard-btns button,.app-guard-btns a{padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;}
-        .app-guard-btns button.active{background:#fff;color:#0f294a;border-color:#fff;}
-        .app-shell-outer.app-preview-tablet .app-gestionale{width:1024px;max-width:100%;min-height:calc(100dvh - 86px);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.26);border:6px solid #0b1f3a;}
-        .app-shell-outer.app-preview-tablet .app-gestionale .sidebar{height:auto;min-height:calc(100dvh - 86px);flex:0 0 228px;width:228px;}
-        .app-shell-outer.app-preview-phone .app-gestionale{width:430px;max-width:100%;min-height:calc(100dvh - 86px);border-radius:30px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.32);border:8px solid #0b1f3a;position:relative;}
-        .app-shell-outer.app-preview-phone .app-gestionale .sidebar{position:absolute!important;top:0;left:0;bottom:0;height:100%;transform:translateX(-105%);}
-        .app-shell-outer.app-preview-phone .app-gestionale.mobile-nav-open .sidebar{transform:translateX(0)!important;}
-        .app-shell-outer.app-preview-phone .app-gestionale .content{padding:14px 12px 84px!important;}
-        .app-shell-outer.app-preview-phone .app-gestionale .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-        .app-shell-outer.app-preview-phone .app-gestionale .form-grid,.app-shell-outer.app-preview-phone .app-gestionale .profile-grid,.app-shell-outer.app-preview-phone .app-gestionale .quick-grid{grid-template-columns:1fr!important;}
-        .app-shell-outer.app-preview-phone .app-gestionale .topbar .crumb,.app-shell-outer.app-preview-phone .app-gestionale .topbar .lang-select,.app-shell-outer.app-preview-phone .app-gestionale .topbar .top-actions>span[title]{display:none!important;}
-        .app-shell-outer.app-preview-phone .app-gestionale .app-bottom-nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:sticky;bottom:0;left:0;right:0;z-index:120;background:#fff;border-top:1px solid #dbe4f0;padding:6px 4px;}
-        .app-shell-outer.app-preview-phone .app-gestionale .app-bottom-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#64748b;font-size:10.5px;font-weight:700;padding:5px 2px;border-radius:10px;cursor:pointer;min-height:46px;}
-        .app-shell-outer.app-preview-phone .app-gestionale .app-bottom-btn.active{color:#1d4ed8;background:#eff6ff;}
+        .app-shell-outer{padding:0;background:#f1f5f9;}
+        .app-gestionale{width:100%;max-width:none;min-height:100dvh;}
+        .app-gestionale .sidebar{position:sticky!important;top:0;height:100dvh;flex:0 0 260px;width:260px;transform:none!important;}
+        .app-gestionale.sidebar-collapsed .sidebar{flex:0 0 76px;width:76px;}
+        .app-gestionale .content{padding:22px 26px 36px!important;}
+        .app-gestionale .topbar .app-section-pill{display:none!important;}
+        .app-gestionale .app-bottom-nav{display:none!important;}
       }
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale 1.0</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v66 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
