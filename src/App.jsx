@@ -330,6 +330,58 @@ function getUdaSubjectsForOrder(order = "") {
 
 const PRACTICAL_WORKSHOP_PRESETS = [
   {
+    id: "pizza_virtuale",
+    badge: "GIOCO INTERATTIVO · CUCINA",
+    mode: "interactive_game",
+    title: "🍕 Prepara la Pizza: dosi, proporzioni e cottura",
+    area: "Cucina e Autonomie",
+    schoolOrder: "Scuola secondaria di primo grado - classe 1ª",
+    duration: "30 minuti",
+    grouping: "Individuale",
+    materials: "Farina, acqua, lievito, pomodoro, mozzarella, olio, sale, condimenti a scelta, forno virtuale",
+    topic: "Laboratorio interattivo di cucina: prima una breve scheda visiva su ingredienti e proporzioni per cambiare le dosi (per 1, 2 o 4 pizze), poi gioco pratico in cui lo studente calcola le dosi corrette, sceglie gli ingredienti giusti sul banco, farcisce la pizza virtuale e la inforna ricevendo feedback immediato.",
+    notes: "Dividi l'app in 2 schede chiare: 1) Mini-guida ingredienti e proporzioni; 2) Gioco pratico interattivo (scegli numero di persone, imposta le dosi, trascina/clicca gli ingredienti sulla pizza, cuoci e verifica il risultato)."
+  },
+  {
+    id: "routine_giornata",
+    badge: "GIOCO INTERATTIVO · ROUTINE",
+    mode: "interactive_game",
+    title: "⏰ La mia giornata: metti in ordine la routine",
+    area: "Cucina e Autonomie",
+    schoolOrder: "Scuola primaria - classe 3ª",
+    duration: "25 minuti",
+    grouping: "Individuale",
+    materials: "Carte illustrate dei momenti della giornata (mattina, scuola, pranzo, compiti, cena, notte)",
+    topic: "Gioco interattivo sulla routine quotidiana: lo studente osserva le azioni della giornata (svegliarsi, fare colazione, andare a scuola, pranzare, fare i compiti, cenare, dormire) e deve metterle nell'ordine cronologico corretto cliccando o ordinando le tessere, con orologio visivo e feedback immediato.",
+    notes: "Usa icone grandi, frasi brevi e chiare, pulsante Verifica ordine, suggerimento guidato in caso di errore e premio finale."
+  },
+  {
+    id: "riempi_zaino",
+    badge: "GIOCO INTERATTIVO · AUTONOMIA",
+    mode: "interactive_game",
+    title: "🎒 Prepara lo zaino di scuola",
+    area: "Cucina e Autonomie",
+    schoolOrder: "Scuola primaria - classe 2ª",
+    duration: "20 minuti",
+    grouping: "Individuale",
+    materials: "Zaino virtuale, orario delle materie del giorno, oggetti scolastici e distrattori (giochi, oggetti non utili)",
+    topic: "Gioco interattivo di autonomia: viene mostrato l'orario delle lezioni di oggi (es. Italiano, Matematica, Arte, Educazione Fisica) e lo studente deve riempire lo zaino scegliendo dalla scrivania solo i libri, quaderni e strumenti necessari, evitando gli oggetti sbagliati.",
+    notes: "Mostra lo zaino che si riempie visivamente, feedback immediato per ogni oggetto scelto (giusto o non serve oggi) e 3 livelli/giorni diversi."
+  },
+  {
+    id: "spesa_budget",
+    badge: "GIOCO INTERATTIVO · SPESA",
+    mode: "interactive_game",
+    title: "🛒 Spesa al supermercato: carrello e resto",
+    area: "Matematica pratica",
+    schoolOrder: "Scuola primaria - classe 4ª",
+    duration: "30 minuti",
+    grouping: "Individuale",
+    materials: "Lista della spesa, scaffali con prodotti e prezzi, portafoglio con banconote e monete",
+    topic: "Gioco interattivo al supermercato: lo studente ha una lista della spesa e un budget in euro, deve mettere nel carrello i prodotti giusti dagli scaffali, controllare il totale e pagare alla cassa verificando il resto.",
+    notes: "Interfaccia pulita con scaffali cliccabili, carrello aggiornato in tempo reale e controllo del budget."
+  },
+  {
     id: "orto_classe",
     badge: "PRIMARIA · SCIENZE",
     title: "L'orto in classe: germinazione dei semi",
@@ -2270,7 +2322,9 @@ export default function App(){
   const [wsDocs,setWsDocs]=useState([]);
   const [wsBusy,setWsBusy]=useState(false);
   const [wsError,setWsError]=useState("");
+  const [wsMode,setWsMode]=useState("interactive_game");
   const [wsResult,setWsResult]=useState(null);
+  const [wsGameResult,setWsGameResult]=useState(null);
   const [wsVisualTab,setWsVisualTab]=useState("ai_img");
   const [wsAiImgUrl,setWsAiImgUrl]=useState("");
   const [wsAiImgLabel,setWsAiImgLabel]=useState("");
@@ -3181,6 +3235,7 @@ Mantieni la lingua richiesta, aggiorna eventualmente titolo, vocabolario utile e
   };
   const applyWorkshopPreset=(preset)=>{
     if(!preset)return;
+    setWsMode(preset.mode||"paper_guide");
     setWsTopic(preset.topic);
     setWsArea(preset.area);
     setWsSchoolOrder(preset.schoolOrder);
@@ -3190,6 +3245,66 @@ Mantieni la lingua richiesta, aggiorna eventualmente titolo, vocabolario utile e
     setWsNotes(preset.notes);
     setWsError("");
     notify(`Modello «${preset.title}» caricato! Personalizza se serve e clicca Genera laboratorio.`);
+  };
+  const generatePracticalWorkshopGame=async()=>{
+    if(!wsTopic.trim()&&!wsDocs.length){const msg="Descrivi il gioco/laboratorio pratico che vuoi far fare allo studente.";setWsError(msg);notify(msg);return;}
+    setWsBusy(true);setWsError("");setWsGameResult(null);
+    notify("Creazione del gioco pratico interattivo in corso…");
+    try{
+      const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
+      const studentAdaptation=buildStudentAdaptation(profile);
+      const instructions=`[GIOCO / LABORATORIO PRATICO INTERATTIVO PER LO STUDENTE]
+Crea un'applicazione/gioco HTML5 interattivo completo, divertente, accessibile e giocabile direttamente dallo studente su PC, tablet o LIM.
+Ambito: ${wsArea}. Classe: ${wsSchoolOrder}. Tipologia studenti: ${wsStudentType}.
+Richiesta del docente: ${wsTopic.trim()}.
+Elementi / materiali da includere nel gioco: ${wsMaterials.trim()||"Scegli elementi concreti, visivi e coerenti con il tema"}.
+Indicazioni aggiuntive: ${wsNotes.trim()||"Nessuna"}.
+
+STRUTTURA OBBLIGATORIA DEL GIOCO INTERATTIVO:
+1. Mini-scheda iniziale molto breve e visiva (tab o pannello "1. Scopri / Regole"): spiega in poche righe chiare i concetti pratici necessari (es. ingredienti e proporzioni per cambiare dosi, oppure le regole dell'attività).
+2. Area di GIOCO PRATICO INTERATTIVO (tab o pannello "2. Mettiti alla prova!"): lo studente deve AGIRE davvero con clic/pulsanti/selettori (es. calcolare e impostare le dosi, scegliere gli ingredienti e comporre la pizza virtuale, mettere in ordine le fasi della giornata, scegliere cosa mettere nello zaino, fare la spesa rispettando il budget).
+3. Grafica chiara, colorata, pulita con emoji/SVG grandi, feedback immediato a ogni scelta (positivo o di aiuto in caso di errore), punteggio o barra di progresso e pulsante "Rigioca / Nuova sfida".
+4. Zero testo teorico lungo o riassunti: deve essere un vero laboratorio pratico interattivo!`;
+      const resp=await apiFetch("/api/generate-simulation",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          subject:wsArea||"Laboratori pratici",
+          topic:wsTopic.trim(),
+          instructions,
+          goal:`Gioco pratico interattivo: ${wsTopic.trim().slice(0,120)}`,
+          schoolOrder:wsSchoolOrder,
+          activityLanguage:wsLanguage||"it",
+          studentAdaptation,
+          ...(wsDocs.length?{materialName:wsDocs[0].name,materialNames:wsDocs.map(x=>x.name)}:{})
+        })
+      });
+      const data=await resp.json().catch(()=>({}));
+      if(!resp.ok||!data.html)throw new Error(data.error||`Errore generazione gioco (${resp.status}).`);
+      const gameAct={
+        id:Date.now(),
+        type:"simulation",
+        status:"approved",
+        title:data.title||wsTopic.trim().slice(0,80)||`Laboratorio · ${wsArea}`,
+        goal:`Laboratorio pratico interattivo · ${wsArea}`,
+        subject:wsArea||"Laboratori pratici",
+        schoolOrder:wsSchoolOrder,
+        level:"Base",
+        activityLanguage:wsLanguage||"it",
+        simulationHtml:data.html,
+        createdAt:new Date().toISOString(),
+        approvedAt:new Date().toISOString(),
+        assignedTo:[],
+        studentResults:[],
+        generator:"gemini-api",
+        aiModel:data.model||"Gemini API"
+      };
+      setWsGameResult(gameAct);
+      notify("🎮 Gioco pratico interattivo pronto! Provalo subito qui sotto, salvalo o assegnalo agli studenti.");
+    }catch(e){
+      const msg=e.message||"Generazione del gioco pratico non riuscita.";
+      setWsError(msg);
+      notify(msg);
+    }finally{setWsBusy(false);}
   };
   const generatePracticalWorkshop=async()=>{
     if(!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci il tema del laboratorio pratico oppure seleziona un documento.";setWsError(msg);notify(msg);return;}
@@ -4220,7 +4335,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v67 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v68 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -4373,7 +4488,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   <RichTextEditor value={udaResult.contentHtml||plainTextToRichHtml(udaResult.content||"")} minHeight={360} onChange={html=>setUdaResult(r=>({...r,contentHtml:html,content:richHtmlToText(html)}))}/>
 </section>}
 </>}
-{view==="workshops"&&role==="teacher"&&<><PageTitle title="Laboratori pratici" desc="Progetta veri laboratori manipolativi, creativi e operativi (ideali per la Scuola Primaria e per percorsi inclusivi) completi di materiali, sicurezza, fasi passo-passo e scheda alunno."/>
+{view==="workshops"&&role==="teacher"&&<><PageTitle title="Laboratori pratici interattivi" desc="Crea veri giochi pratici interattivi (es. preparare una pizza virtuale con le proporzioni, ordinare la routine della giornata, riempire lo zaino, fare la spesa) oppure guide operative cartacee per l'aula."/>
 <section className="settings-card" style={{marginBottom:18,display:"grid",gap:12,border:"1.5px solid #fde68a",background:"linear-gradient(135deg,#fffbeb,#f0f9ff)"}}>
   <div>
     <span className="tag" style={{background:"#fef3c7",color:"#92400e",fontWeight:800}}>MODELLI PRONTI · SCUOLA PRIMARIA E INCLUSIONE</span>
@@ -4389,6 +4504,10 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   </div>
 </section>
 <div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box"}}>
+  <div style={{display:"flex",gap:8,flexWrap:"wrap",padding:6,borderRadius:12,background:"#f1f5f9",border:"1px solid #dbe4f0"}}>
+    <button type="button" onClick={()=>{setWsMode("interactive_game");setWsError("");}} style={{flex:"1 1 220px",padding:"10px 14px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:wsMode==="interactive_game"?"#2563eb":"transparent",color:wsMode==="interactive_game"?"#fff":"#334155"}}>🎮 Gioco / Laboratorio Interattivo (per lo studente)</button>
+    <button type="button" onClick={()=>{setWsMode("paper_guide");setWsError("");}} style={{flex:"1 1 220px",padding:"10px 14px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:wsMode==="paper_guide"?"#0f766e":"transparent",color:wsMode==="paper_guide"?"#fff":"#334155"}}>📄 Guida operativa cartacea (lavoretto in aula)</button>
+  </div>
   <div className="form-grid">
     <Field label="Tema / Titolo del laboratorio pratico"><input value={wsTopic} onChange={e=>setWsTopic(e.target.value)} placeholder="Es. Costruiamo un orologio di cartone per imparare le ore"/></Field>
     <Field label="Ambito del laboratorio"><select value={wsArea} onChange={e=>setWsArea(e.target.value)}><option>Scienze e Natura</option><option>Matematica pratica</option><option>Arte e Manipolazione</option><option>Italiano e Storytelling</option><option>Coding Unplugged e Logica</option><option>Cucina e Autonomie</option><option>Educazione Civica e Riciclo</option><option>Musica e Ritmo</option><option>Laboratorio Tecnico / Manuale</option></select></Field>
@@ -4402,8 +4521,23 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   <Field label="Indicazioni extra del docente (facoltativo)"><textarea value={wsNotes} onChange={e=>setWsNotes(e.target.value)} rows={3} placeholder="Es. Inserisci una scheda con consegne brevi e una tabella di autovalutazione con faccine…"/></Field>
   <details className="settings-card" style={{padding:10}}><summary style={{cursor:"pointer",fontWeight:700,fontSize:13}}>Allega documenti di riferimento dall'archivio (facoltativo · {wsDocs.length} selezionati)</summary><div style={{marginTop:8}}><RemoteMaterials compact multiSelect actionLabel="Usa per il laboratorio" onUse={items=>setWsDocs(Array.isArray(items)?items:[items].filter(Boolean))}/></div></details>
   {wsError&&<p role="alert" style={{color:"#b42318",background:"#fff1f0",padding:12,borderRadius:8,margin:0}}>{wsError}</p>}
-  <button type="button" className="primary wide" style={{minHeight:50,fontSize:15.5}} disabled={wsBusy} onClick={generatePracticalWorkshop}>{wsBusy?"⏳ Sto progettando il laboratorio pratico…":"✨ Genera Laboratorio Pratico completo"}</button>
+  <button type="button" className="primary wide" style={{minHeight:50,fontSize:15.5}} disabled={wsBusy} onClick={wsMode==="interactive_game"?generatePracticalWorkshopGame:generatePracticalWorkshop}>{wsBusy?(wsMode==="interactive_game"?"⏳ Sto costruendo il gioco interattivo…":"⏳ Sto progettando la guida cartacea…"):(wsMode==="interactive_game"?"🎮 Genera Gioco / Laboratorio Interattivo":"📄 Genera Guida Operativa Cartacea")}</button>
 </div>
+{wsGameResult&&<section className="settings-card" style={{display:"grid",gap:14,marginBottom:18,border:"2px solid #2563eb",background:"#f8fbff"}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+    <div>
+      <span className="tag" style={{background:"#dbeafe",color:"#1d4ed8",fontWeight:800}}>🎮 GIOCO PRATICO INTERATTIVO PRONTO</span>
+      <h2 style={{margin:"6px 0 0"}}>{wsGameResult.title}</h2>
+    </div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      <button type="button" className="primary" onClick={()=>startActivity(wsGameResult)}>▶ Apri a schermo intero</button>
+      <button type="button" className="secondary" onClick={()=>{if(!activities.some(a=>a.id===wsGameResult.id))persistActivities([...activities,wsGameResult]);notify("Gioco salvato nel Laboratorio e pronto per gli studenti!");}}>💾 Salva nelle attività</button>
+      <button type="button" className="secondary" onClick={()=>{if(!activities.some(a=>a.id===wsGameResult.id))persistActivities([...activities,wsGameResult]);openAssign(wsGameResult);}}>🎒 Salva e Assegna</button>
+      <button type="button" className="secondary" onClick={()=>publishToSharedResources(wsGameResult)}>🌐 Condividi su View</button>
+    </div>
+  </div>
+  <iframe title={wsGameResult.title} srcDoc={wsGameResult.simulationHtml} sandbox="allow-scripts allow-same-origin" style={{width:"100%",height:620,border:"1.5px solid #cbd5e1",borderRadius:14,background:"#fff"}}/>
+</section>}
 {wsResult&&<section className="settings-card" style={{display:"grid",gap:14,marginBottom:18,border:"1.5px solid #bfdbfe"}}>
   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
     <div><span className="tag">LABORATORIO PRATICO IN CLASSE (100% CARTACEO) · PRONTO ALL'USO</span><h2 style={{margin:"6px 0 0"}}>{wsResult.title}</h2></div>
