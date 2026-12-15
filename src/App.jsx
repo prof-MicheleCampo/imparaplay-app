@@ -2310,7 +2310,9 @@ export default function App(){
   const [udaBusy,setUdaBusy]=useState(false);
   const [udaError,setUdaError]=useState("");
   const [udaResult,setUdaResult]=useState(null);
+  const [wsSourceMode,setWsSourceMode]=useState("topic");
   const [wsTopic,setWsTopic]=useState("");
+  const [wsPrompt,setWsPrompt]=useState("");
   const [wsArea,setWsArea]=useState("Scienze e Natura");
   const [wsSchoolOrder,setWsSchoolOrder]=useState("Scuola primaria - classe 3ª");
   const [wsDuration,setWsDuration]=useState("60 minuti");
@@ -3233,10 +3235,16 @@ Mantieni la lingua richiesta, aggiorna eventualmente titolo, vocabolario utile e
     }
     finally{setUdaBusy(false);}
   };
+  const resetWorkshopForm=()=>{
+    setWsTopic("");setWsPrompt("");setWsMaterials("");setWsNotes("");setWsDocs([]);setWsError("");setWsResult(null);setWsGameResult(null);
+    notify("Campi azzerati: scrivi il tuo argomento o la tua traccia personalizzata.");
+  };
   const applyWorkshopPreset=(preset)=>{
     if(!preset)return;
     setWsMode(preset.mode||"paper_guide");
+    setWsSourceMode("topic");
     setWsTopic(preset.topic);
+    setWsPrompt("");
     setWsArea(preset.area);
     setWsSchoolOrder(preset.schoolOrder);
     setWsDuration(preset.duration);
@@ -3247,16 +3255,20 @@ Mantieni la lingua richiesta, aggiorna eventualmente titolo, vocabolario utile e
     notify(`Modello «${preset.title}» caricato! Personalizza se serve e clicca Genera laboratorio.`);
   };
   const generatePracticalWorkshopGame=async()=>{
-    if(!wsTopic.trim()&&!wsDocs.length){const msg="Descrivi il gioco/laboratorio pratico che vuoi far fare allo studente.";setWsError(msg);notify(msg);return;}
+    const mainRequest=wsSourceMode==="prompt"?wsPrompt.trim():wsTopic.trim();
+    if(wsSourceMode==="document"&&!wsDocs.length){const msg="Seleziona almeno un documento dall'archivio.";setWsError(msg);notify(msg);return;}
+    if(wsSourceMode==="prompt"&&!wsPrompt.trim()&&!wsDocs.length){const msg="Scrivi la traccia / prompt del laboratorio che vuoi creare.";setWsError(msg);notify(msg);return;}
+    if(wsSourceMode==="topic"&&!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci l'argomento del laboratorio pratico che vuoi creare.";setWsError(msg);notify(msg);return;}
     setWsBusy(true);setWsError("");setWsGameResult(null);
     notify("Creazione del gioco pratico interattivo in corso…");
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
       const studentAdaptation=buildStudentAdaptation(profile);
+      const resolvedTopic=mainRequest||wsTopic.trim()||wsPrompt.trim()||`Laboratorio pratico di ${wsArea}`;
       const instructions=`[GIOCO / LABORATORIO PRATICO INTERATTIVO PER LO STUDENTE]
 Crea un'applicazione/gioco HTML5 interattivo completo, divertente, accessibile e giocabile direttamente dallo studente su PC, tablet o LIM.
 Ambito: ${wsArea}. Classe: ${wsSchoolOrder}. Tipologia studenti: ${wsStudentType}.
-Richiesta del docente: ${wsTopic.trim()}.
+Richiesta / traccia del docente: ${resolvedTopic}.
 Elementi / materiali da includere nel gioco: ${wsMaterials.trim()||"Scegli elementi concreti, visivi e coerenti con il tema"}.
 Indicazioni aggiuntive: ${wsNotes.trim()||"Nessuna"}.
 
@@ -3269,9 +3281,9 @@ STRUTTURA OBBLIGATORIA DEL GIOCO INTERATTIVO:
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
           subject:wsArea||"Laboratori pratici",
-          topic:wsTopic.trim(),
+          topic:resolvedTopic,
           instructions,
-          goal:`Gioco pratico interattivo: ${wsTopic.trim().slice(0,120)}`,
+          goal:`Gioco pratico interattivo: ${resolvedTopic.slice(0,120)}`,
           schoolOrder:wsSchoolOrder,
           activityLanguage:wsLanguage||"it",
           studentAdaptation,
@@ -3284,7 +3296,7 @@ STRUTTURA OBBLIGATORIA DEL GIOCO INTERATTIVO:
         id:Date.now(),
         type:"simulation",
         status:"approved",
-        title:data.title||wsTopic.trim().slice(0,80)||`Laboratorio · ${wsArea}`,
+        title:data.title||resolvedTopic.slice(0,80)||`Laboratorio · ${wsArea}`,
         goal:`Laboratorio pratico interattivo · ${wsArea}`,
         subject:wsArea||"Laboratori pratici",
         schoolOrder:wsSchoolOrder,
@@ -3307,16 +3319,20 @@ STRUTTURA OBBLIGATORIA DEL GIOCO INTERATTIVO:
     }finally{setWsBusy(false);}
   };
   const generatePracticalWorkshop=async()=>{
-    if(!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci il tema del laboratorio pratico oppure seleziona un documento.";setWsError(msg);notify(msg);return;}
+    const mainRequest=wsSourceMode==="prompt"?wsPrompt.trim():wsTopic.trim();
+    if(wsSourceMode==="document"&&!wsDocs.length){const msg="Seleziona almeno un documento dall'archivio.";setWsError(msg);notify(msg);return;}
+    if(wsSourceMode==="prompt"&&!wsPrompt.trim()&&!wsDocs.length){const msg="Scrivi la traccia / prompt del laboratorio pratico.";setWsError(msg);notify(msg);return;}
+    if(wsSourceMode==="topic"&&!wsTopic.trim()&&!wsDocs.length){const msg="Inserisci l'argomento del laboratorio pratico.";setWsError(msg);notify(msg);return;}
     setWsBusy(true);setWsError("");setWsResult(null);setWsAiImgUrl("");setWsSvgHtml("");setWsWebImages([]);setWsVisualErr("");setWsNanoPrompt("");
     notify("Generazione del laboratorio pratico in corso…");
     try{
       const profile=profiles.find(p=>String(p.id)===String(studyProfileId));
       const useDocs=wsDocs.length>0;
+      const resolvedTopic=mainRequest||wsTopic.trim()||wsPrompt.trim()||`Laboratorio pratico di ${wsArea}`;
       const wsInstructions=`[ORDINE TASSATIVO — GUIDA OPERATIVA PER LABORATORIO PRATICO MANUALE IN CLASSE]
 NON scrivere un riassunto, NON scrivere una spiegazione teorica dell'argomento, NON fare una lezione frontale.
 Scrivi ESCLUSIVAMENTE le istruzioni pratiche e operative per realizzare il laboratorio manuale in aula con i bambini (ZERO dispositivi digitali per gli alunni).
-Tema del laboratorio: ${wsTopic.trim()||`Laboratorio pratico di ${wsArea}`}.
+Tema / traccia del laboratorio: ${resolvedTopic}.
 Ambito: ${wsArea}. Classe: ${wsSchoolOrder}. Durata: ${wsDuration.trim()||"Libera"}. Organizzazione: ${wsGrouping}.
 Materiali indicati dal docente: ${wsMaterials||"Scegli tu tutti i materiali fisici necessari (carta, cartoncini, forbici, colla, colori, oggetti comuni)"}.
 Indicazioni extra: ${wsNotes.trim()||"Nessuna"}.
@@ -4335,7 +4351,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v68 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v69 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -4489,27 +4505,28 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
 </section>}
 </>}
 {view==="workshops"&&role==="teacher"&&<><PageTitle title="Laboratori pratici interattivi" desc="Crea veri giochi pratici interattivi (es. preparare una pizza virtuale con le proporzioni, ordinare la routine della giornata, riempire lo zaino, fare la spesa) oppure guide operative cartacee per l'aula."/>
-<section className="settings-card" style={{marginBottom:18,display:"grid",gap:12,border:"1.5px solid #fde68a",background:"linear-gradient(135deg,#fffbeb,#f0f9ff)"}}>
-  <div>
-    <span className="tag" style={{background:"#fef3c7",color:"#92400e",fontWeight:800}}>MODELLI PRONTI · SCUOLA PRIMARIA E INCLUSIONE</span>
-    <h2 style={{margin:"6px 0 2px",fontSize:17,color:"#1e293b"}}>Scegli un laboratorio pronto o creane uno su misura</h2>
-    <p style={{margin:0,fontSize:13,color:"#475569"}}>Tocca un modello per compilare automaticamente i campi qui sotto, poi personalizza materiali o classe.</p>
+<div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box",border:"1.5px solid #bfdbfe"}}>
+  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+    <div>
+      <span className="tag" style={{background:"#dbeafe",color:"#1d4ed8",fontWeight:800}}>CREA UN NUOVO LABORATORIO SU MISURA</span>
+      <h2 style={{margin:"6px 0 2px",fontSize:17,color:"#0f172a"}}>Progetta il tuo laboratorio scegliendo argomento, traccia o documento</h2>
+    </div>
+    <button type="button" className="secondary" onClick={resetWorkshopForm} disabled={wsBusy} style={{fontSize:12.5}}>✨ Nuova traccia / Pulisci</button>
   </div>
-  <div className="quick-grid">
-    {PRACTICAL_WORKSHOP_PRESETS.map(preset=><button key={preset.id} type="button" className="quick-card" onClick={()=>applyWorkshopPreset(preset)} style={{display:"grid",gap:6,textAlign:"left",background:"#fff",cursor:"pointer",alignContent:"start"}}>
-      <span style={{display:"inline-block",width:"fit-content",padding:"2px 8px",borderRadius:999,background:"#fef3c7",color:"#92400e",fontSize:10.5,fontWeight:800}}>{preset.badge}</span>
-      <b style={{fontSize:14.5,color:"#0f172a"}}>{preset.title}</b>
-      <span style={{fontSize:12.5,color:"#64748b",lineHeight:1.4}}>{preset.topic}</span>
-    </button>)}
-  </div>
-</section>
-<div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box"}}>
   <div style={{display:"flex",gap:8,flexWrap:"wrap",padding:6,borderRadius:12,background:"#f1f5f9",border:"1px solid #dbe4f0"}}>
     <button type="button" onClick={()=>{setWsMode("interactive_game");setWsError("");}} style={{flex:"1 1 220px",padding:"10px 14px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:wsMode==="interactive_game"?"#2563eb":"transparent",color:wsMode==="interactive_game"?"#fff":"#334155"}}>🎮 Gioco / Laboratorio Interattivo (per lo studente)</button>
     <button type="button" onClick={()=>{setWsMode("paper_guide");setWsError("");}} style={{flex:"1 1 220px",padding:"10px 14px",borderRadius:9,border:0,fontWeight:800,fontSize:13.5,cursor:"pointer",background:wsMode==="paper_guide"?"#0f766e":"transparent",color:wsMode==="paper_guide"?"#fff":"#334155"}}>📄 Guida operativa cartacea (lavoretto in aula)</button>
   </div>
+  <Field label="Da dove vuoi partire?">
+    <select value={wsSourceMode} onChange={e=>{setWsSourceMode(e.target.value);setWsError("");}}>
+      <option value="topic">Da un argomento</option>
+      <option value="prompt">Da una traccia / prompt del docente (descrizione libera)</option>
+      <option value="document">Da uno o più documenti caricati</option>
+    </select>
+  </Field>
+  {wsSourceMode==="topic"&&<Field label="Argomento / Titolo del laboratorio pratico *"><input value={wsTopic} onChange={e=>setWsTopic(e.target.value)} placeholder={wsMode==="interactive_game"?"Es. Preparare una pizza con le proporzioni, ordinare la giornata, preparare lo zaino, fare la spesa…":"Es. Costruiamo un orologio di cartone per imparare le ore"}/></Field>}
+  {wsSourceMode==="prompt"&&<Field label="Traccia / Prompt dettagliato del docente *"><textarea rows={4} value={wsPrompt} onChange={e=>setWsPrompt(e.target.value)} placeholder="Descrivi esattamente cosa deve fare lo studente passo dopo passo (es. prima vede gli ingredienti e le proporzioni per 2 o 4 persone, poi sceglie gli ingredienti sul banco, farcisce la pizza virtuale e la inforna ricevendo feedback immediato)…"/></Field>}
   <div className="form-grid">
-    <Field label="Tema / Titolo del laboratorio pratico"><input value={wsTopic} onChange={e=>setWsTopic(e.target.value)} placeholder="Es. Costruiamo un orologio di cartone per imparare le ore"/></Field>
     <Field label="Ambito del laboratorio"><select value={wsArea} onChange={e=>setWsArea(e.target.value)}><option>Scienze e Natura</option><option>Matematica pratica</option><option>Arte e Manipolazione</option><option>Italiano e Storytelling</option><option>Coding Unplugged e Logica</option><option>Cucina e Autonomie</option><option>Educazione Civica e Riciclo</option><option>Musica e Ritmo</option><option>Laboratorio Tecnico / Manuale</option></select></Field>
     <Field label="Classe / Ordine di scuola"><select value={wsSchoolOrder} onChange={e=>setWsSchoolOrder(e.target.value)}><option>Scuola dell’infanzia</option><option>Scuola primaria - classe 1ª</option><option>Scuola primaria - classe 2ª</option><option>Scuola primaria - classe 3ª</option><option>Scuola primaria - classe 4ª</option><option>Scuola primaria - classe 5ª</option><option>Scuola secondaria di primo grado - classe 1ª</option><option>Scuola secondaria di primo grado - classe 2ª</option><option>Scuola secondaria di primo grado - classe 3ª</option><option>Scuola secondaria di secondo grado - classe 1ª</option><option>Scuola secondaria di secondo grado - classe 2ª</option></select></Field>
     <Field label="Durata del laboratorio (libera, senza vincoli)"><input list="ws-duration-presets" value={wsDuration} onChange={e=>setWsDuration(e.target.value)} placeholder="Es. 20 minuti, 90 minuti, 3 ore, 2 incontri da 2 ore…"/><datalist id="ws-duration-presets">{["20 minuti","30 minuti","45 minuti","60 minuti","90 minuti","2 ore","3 ore","Mezza giornata","2 incontri da 2 ore","1 settimana"].map(d=><option key={d} value={d}/>)}</datalist></Field>
@@ -4523,6 +4540,16 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
   {wsError&&<p role="alert" style={{color:"#b42318",background:"#fff1f0",padding:12,borderRadius:8,margin:0}}>{wsError}</p>}
   <button type="button" className="primary wide" style={{minHeight:50,fontSize:15.5}} disabled={wsBusy} onClick={wsMode==="interactive_game"?generatePracticalWorkshopGame:generatePracticalWorkshop}>{wsBusy?(wsMode==="interactive_game"?"⏳ Sto costruendo il gioco interattivo…":"⏳ Sto progettando la guida cartacea…"):(wsMode==="interactive_game"?"🎮 Genera Gioco / Laboratorio Interattivo":"📄 Genera Guida Operativa Cartacea")}</button>
 </div>
+<details className="settings-card" style={{marginBottom:18,border:"1.5px solid #fde68a",background:"linear-gradient(135deg,#fffbeb,#f0f9ff)"}}>
+  <summary style={{cursor:"pointer",fontWeight:800,fontSize:14.5,color:"#92400e",padding:"4px 0"}}>💡 Oppure scegli tra i modelli pronti ({PRACTICAL_WORKSHOP_PRESETS.length} esempi modificabili) — clicca per aprire</summary>
+  <div className="quick-grid" style={{marginTop:12}}>
+    {PRACTICAL_WORKSHOP_PRESETS.map(preset=><button key={preset.id} type="button" className="quick-card" onClick={()=>applyWorkshopPreset(preset)} style={{display:"grid",gap:6,textAlign:"left",background:"#fff",cursor:"pointer",alignContent:"start"}}>
+      <span style={{display:"inline-block",width:"fit-content",padding:"2px 8px",borderRadius:999,background:"#fef3c7",color:"#92400e",fontSize:10.5,fontWeight:800}}>{preset.badge}</span>
+      <b style={{fontSize:14.5,color:"#0f172a"}}>{preset.title}</b>
+      <span style={{fontSize:12.5,color:"#64748b",lineHeight:1.4}}>{preset.topic}</span>
+    </button>)}
+  </div>
+</details>
 {wsGameResult&&<section className="settings-card" style={{display:"grid",gap:14,marginBottom:18,border:"2px solid #2563eb",background:"#f8fbff"}}>
   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
     <div>
