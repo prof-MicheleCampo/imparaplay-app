@@ -3932,8 +3932,7 @@ ${genForm.customExerciseExampleText.trim()}]`:""
             goal:combinedGoal
           };
       const apiQuestionType=genForm.questionType==="custom"?"mixed":(genForm.questionType||"single");
-      const response=await apiFetch("/api/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...quizSrcPayload,teacherInstructions:[extraDir,customDirective].filter(Boolean).join("
-"),schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count:Math.max(3,Math.min(30,Number.isInteger(requestedCount)?requestedCount:5)),questionType:apiQuestionType,activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
+      const response=await apiFetch("/api/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...quizSrcPayload,teacherInstructions:[extraDir,customDirective].filter(Boolean).join("\n"),schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count:Math.max(3,Math.min(30,Number.isInteger(requestedCount)?requestedCount:5)),questionType:apiQuestionType,activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error||`Errore del server AI (${response.status}).`);
       const questions=data.questions;
