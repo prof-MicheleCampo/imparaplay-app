@@ -2297,7 +2297,9 @@ export default function App(){
   };
   const emptyFunctional={comprehension:{level:"Base",note:""},reading:{level:"Base",note:""},memory:{level:"Base",note:""},attention:{level:"Base",note:""},autonomy:{level:"Base",note:""},communication:{level:"Base",note:""},motorAccess:{level:"Base",note:""},problemSolving:{level:"Base",note:""}};
   const [profileForm,setProfileForm]=useState({name:"",schoolOrder:"",classId:"",comprehension:"Consegne semplici",reading:"Lettura guidata",communication:"Immagini e parole",attention:"Attività brevi",response:"Scelta tra 2 alternative",language:"Italiano",supports:["short","images","audio"],webcamAutoStart:false,webcamMode:"scan",webcamTrigger:"mouth",webcamAdvanceTrigger:"same",webcamScanMs:2500,webcamReadAloud:false,documentationType:"none",dsaTypes:[],functional:emptyFunctional});
-  const [genForm,setGenForm]=useState({profile:"",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª",subject:"Scienze",topic:"Gli animali",goal:"Associare un animale al suo ambiente",type:"quiz",questionCount:"5",questionType:"single",level:"Base",activityLanguage:"it",matchingMode:"text__text",voxelTheme:"house",voxelMissionGoal:"",royaleMissionType:"chests",royaleMissionGoal:"",royaleIslandName:"",mathMode:"both",mathExerciseCount:6,mathProblemCount:2,mathDeliveryMode:"guided",mathTutorEnabled:true,examMode:false});
+  const [genForm,setGenForm]=useState({profile:"",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª",subject:"Scienze",topic:"Gli animali",goal:"Associare un animale al suo ambiente",extraInstructions:"",customExerciseSpec:"",customExerciseExampleText:"",type:"quiz",questionCount:"5",questionType:"single",level:"Base",activityLanguage:"it",matchingMode:"text__text",voxelTheme:"house",voxelMissionGoal:"",royaleMissionType:"chests",royaleMissionGoal:"",royaleIslandName:"",mathMode:"both",mathExerciseCount:6,mathProblemCount:2,mathDeliveryMode:"guided",mathTutorEnabled:true,examMode:false});
+  const [customExampleFile,setCustomExampleFile]=useState(null);
+  const [customExampleBusy,setCustomExampleBusy]=useState(false);
   const [studyMaterial,setStudyMaterial]=useState(null);
   const [studyMaterials,setStudyMaterials]=useState([]);
   const [agentRole,setAgentRole]=useState("none");
@@ -3639,7 +3641,8 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     setGenerationMode(mode);
     if(material){ setSelectedMaterial(material); setSelectedMaterials(Array.isArray(material)?material:[material]); }
     else if(mode==="ai"){ setSelectedMaterial(null); setSelectedMaterials([]); }
-    setGenForm(v=>({...v,profile:"",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª",type:"quiz",questionCount:"5",questionType:"single",examMode:Boolean(startAsExam)}));
+    setGenForm(v=>({...v,profile:"",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª",type:"quiz",questionCount:"5",questionType:"single",examMode:Boolean(startAsExam),extraInstructions:"",customExerciseSpec:"",customExerciseExampleText:""}));
+    setCustomExampleFile(null);
     setGenError("");
     setShowGenerator(true);
   };
@@ -3727,7 +3730,7 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
     }catch(error){notify(error.message||"Impossibile generare la simulazione.");}
     finally{setSimBusy(false);}
   };
-  const uploadMaterialFromGenerator=async(e)=>{
+  const uploadMaterialFromGenerator=async(e,keepMode=false)=>{
     const files=Array.from(e.target.files||[]).slice(0,5);
     if(!files.length)return;
     const tooBig=files.find(f=>f.size>30*1024*1024);
@@ -3748,10 +3751,24 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         setSelectedMaterial(list[0]||null);
         return list;
       });
-      setGenerationMode("material");
-      notify(uploaded.length===1?"Nuovo materiale caricato e aggiunto.":"Caricati "+uploaded.length+" materiali.");
+      if(!keepMode)setGenerationMode("material");
+      notify(uploaded.length===1?"File caricato e allegato.":"Caricati "+uploaded.length+" file.");
     }catch(error){notify(error.message||"Errore durante il caricamento.");}
     finally{setMaterialUploadBusy(false);e.target.value="";}
+  };
+  const uploadCustomExampleFile=async(e)=>{
+    const file=(e.target.files||[])[0];
+    if(!file)return;
+    if(file.size>30*1024*1024){notify(`${file.name} supera il limite di 30 MB.`);e.target.value="";return;}
+    setCustomExampleBusy(true);
+    try{
+      const response=await apiFetch("/api/materials/upload",{method:"POST",headers:{"x-file-name":encodeURIComponent(file.name),"x-content-type":file.type||"application/octet-stream"},body:file});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||`Caricamento esempio non riuscito per ${file.name}.`);
+      setCustomExampleFile(data.item||data.material||{name:file.name});
+      notify("Esempio esterno caricato! L'AI seguirà questo modello per generare gli esercizi.");
+    }catch(error){notify(error.message||"Errore durante il caricamento dell'esempio.");}
+    finally{setCustomExampleBusy(false);e.target.value="";}
   };
   const generate=async()=>{
     const profile=profiles.find(p=>String(p.id)===String(genForm.profile)) || null;
@@ -3897,8 +3914,26 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         const activity={id:Date.now(),title:data.title||chosenSet?.title||genForm.topic||selectedMaterial?.name||"Attività didattica",goal:useMaterial?"Attività di ripasso ricavata dal materiale caricato":useSet?`Attività generata dal set: ${chosenSet.title}`:genForm.goal,sourceMaterial:useMaterial?chosenMaterialNames.join(' · '):null,type:genForm.type,examMode:Boolean(genForm.examMode),status:"draft",profile:profile?.name||"Nessun profilo selezionato",profileId:profile?String(profile.id):null,schoolOrder:targetSchoolOrder,subject:useMaterial?"Ricavata dal documento":useSet?(chosenSet.subject||"Dal set didattico"):genForm.subject,level:genForm.level||"Base",activityLanguage:data.activityLanguage||genForm.activityLanguage||"it",...content,createdAt:new Date().toISOString(),generator:"gemini-api",aiModel:data.model||"Gemini API",requestedCount:content[requiredKey].length};
         const next=[...activities,activity];persistActivities(next);setReviewActivity(activity);if(showGeneratorRef.current){setShowGenerator(false);setView("review");}else{setBgGeneratedActivity(activity);}notify(`Gemini ha generato la bozza di ${activityTypeLabel(genForm.type)}. Controllala prima di approvarla.`);return;
       }
-      const quizSrcPayload=useMaterial?{materialName:chosenMaterialNames[0],materialNames:chosenMaterialNames}:useSet?{sourceText:setSourceText,sourceTitle:chosenSet.title}:{subject:genForm.subject,topic:genForm.topic,goal:genForm.goal};
-      const response=await apiFetch("/api/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...quizSrcPayload,schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count:Math.max(3,Math.min(30,Number.isInteger(requestedCount)?requestedCount:5)),questionType:genForm.questionType||"single",activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
+      const allFileNames=[...new Set([...chosenMaterialNames,...(customExampleFile?.name?[customExampleFile.name]:[])])].slice(0,5);
+      const customDirective=genForm.questionType==="custom"?[
+        genForm.customExerciseSpec?.trim()?`[TIPOLOGIA DI ESERCIZI PERSONALIZZATA RICHIESTA: ${genForm.customExerciseSpec.trim()}]`:"",
+        customExampleFile?.name?`[ESEMPIO ESTERNO ALLEGATO: segui fedelmente la struttura, lo stile e il tipo di consegna mostrati nel file "${customExampleFile.name}"]`:"",
+        genForm.customExerciseExampleText?.trim()?`[ESEMPIO DI ESERCIZIO FORNITO DAL DOCENTE:
+${genForm.customExerciseExampleText.trim()}]`:""
+      ].filter(Boolean).join(" "):"";
+      const extraDir=genForm.extraInstructions?.trim()?`[INDICAZIONI AGGIUNTIVE DEL DOCENTE: ${genForm.extraInstructions.trim()}]`:"";
+      const combinedGoal=[useMaterial?"Attività/verifica ricavata dai file caricati":genForm.goal,extraDir,customDirective].filter(Boolean).join(" ");
+      const quizSrcPayload=useSet
+        ? {sourceText:setSourceText,sourceTitle:chosenSet.title,goal:combinedGoal,subject:genForm.subject}
+        : {
+            ...(allFileNames.length?{materialName:allFileNames[0],materialNames:allFileNames}:{}),
+            ...(genForm.topic?.trim()?{topic:genForm.topic.trim()}:{}),
+            subject:genForm.subject||"Generale",
+            goal:combinedGoal
+          };
+      const apiQuestionType=genForm.questionType==="custom"?"mixed":(genForm.questionType||"single");
+      const response=await apiFetch("/api/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...quizSrcPayload,teacherInstructions:[extraDir,customDirective].filter(Boolean).join("
+"),schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count:Math.max(3,Math.min(30,Number.isInteger(requestedCount)?requestedCount:5)),questionType:apiQuestionType,activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error||`Errore del server AI (${response.status}).`);
       const questions=data.questions;
@@ -4410,7 +4445,7 @@ ${currentSnippet}`;
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v71 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v72 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -5216,7 +5251,7 @@ ${currentSnippet}`;
           <b style={{display:"block",fontSize:12,marginBottom:6}}>Oppure seleziona uno o più file già presenti nel tuo archivio:</b>
           <RemoteMaterials compact multiSelect selectedItems={selectedMaterials} actionLabel="Usa insieme" onUse={items=>{const list=(Array.isArray(items)?items:[items]).filter(Boolean).slice(0,5);setSelectedMaterials(list);setSelectedMaterial(list[0]||null);setGenError("");}}/>
         </div>
-        {genForm.type==="simulation"&&<Field label="Istruzioni aggiuntive sul laboratorio (facoltative)"><textarea rows={2} value={genForm.topic} onChange={e=>setGenForm({...genForm,topic:e.target.value})} placeholder="Es. Aggiungi cronometro, slider per la massa e tabella delle misure…"/></Field>}
+        <Field label="Indicazioni aggiuntive del docente sui file (facoltative)"><textarea rows={3} value={genForm.type==="simulation"?genForm.topic:(genForm.extraInstructions||"")} onChange={e=>genForm.type==="simulation"?setGenForm({...genForm,topic:e.target.value}):setGenForm({...genForm,extraInstructions:e.target.value})} placeholder={genForm.type==="simulation"?"Es. Aggiungi cronometro, slider per la massa e tabella delle misure…":"Es. Concentrati solo sul capitolo 2, usa frasi brevi, inserisci domande pratiche o un livello progressivo…"}/></Field>
       </div> : <div className="form-grid">
         {genForm.type==="simulation"?<>
           <Field label="Disciplina scientifica"><select value={["Matematica","Fisica","Chimica","Scienze","Elettronica / Elettrotecnica"].includes(genForm.subject)?genForm.subject:"Fisica"} onChange={e=>setGenForm(v=>({...v,subject:e.target.value}))}>
@@ -5335,7 +5370,42 @@ ${currentSnippet}`;
         {genForm.type==="matching"&&<Field label="Modalità di abbinamento"><select value={genForm.matchingMode||"text__text"} onChange={e=>setGenForm({...genForm,matchingMode:e.target.value})}>{MATCHING_MODE_OPTIONS.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></Field>}
         {genForm.type!=="math"&&<Field label={genForm.type==="memory"||genForm.type==="matching"?"Numero di coppie":genForm.type==="sequence"?"Numero di elementi":(genForm.type==="word"||genForm.type==="crossword")?"Numero di parole":genForm.type==="wheel"?"Numero di spicchi":"Numero di domande"}><select value={genForm.questionCount} onChange={e=>setGenForm({...genForm,questionCount:e.target.value})}>{genForm.type==="trivial_pursuit"?<><option value="12">12 domande (2 per categoria)</option><option value="18">18 domande (3 per categoria)</option><option value="24">24 domande (4 per categoria)</option></>:(genForm.type==="millionaire"||genForm.type==="wheel")?<><option value="5">5</option><option value="10">10 (Edizione TV)</option><option value="15">15</option></>:genForm.type==="crossword"?<><option value="5">5</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></>:<><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option>{genForm.type==="quiz"&&<><option value="15">15</option><option value="20">20</option></>}</>}</select></Field>}
         </>}
-        {genForm.type==="quiz"&&<Field label="Formato delle domande"><select value={genForm.questionType} onChange={e=>setGenForm({...genForm,questionType:e.target.value})}><option value="single">Risposta singola</option><option value="multiple">Risposta multipla</option><option value="truefalse">Vero o falso</option><option value="completion">Completamento</option><option value="mixed">Misto</option></select></Field>}
+        {generationMode==="ai"&&<div style={{gridColumn:"1 / -1",padding:12,borderRadius:12,border:"1px dashed #93c5fd",background:"#f8fbff",display:"grid",gap:8}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+            <b style={{fontSize:13,color:"#17365d"}}>📎 Allega uno o più file di riferimento al prompt (facoltativo · max 5)</b>
+            <label className="secondary" style={{display:"inline-flex",alignItems:"center",gap:6,cursor:"pointer",padding:"6px 11px",borderRadius:8,fontSize:12,fontWeight:700}}>
+              <Plus size={14}/> {materialUploadBusy?"Caricamento…":"Carica file dal PC"}
+              <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.pptx" onChange={e=>uploadMaterialFromGenerator(e,true)} disabled={materialUploadBusy} style={{display:"none"}}/>
+            </label>
+          </div>
+          {selectedMaterials.length>0&&<div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {selectedMaterials.map(m=><span key={m.name} style={{display:"inline-flex",alignItems:"center",gap:6,padding:"4px 9px",borderRadius:999,background:"#eff6ff",border:"1px solid #bfdbfe",fontSize:12,fontWeight:700,color:"#1d4ed8"}}>
+              <FileText size={13}/>{m.name.replace(/^\d{10,}_[0-9a-f-]{36}_/i,"")}
+              <button type="button" onClick={()=>{setSelectedMaterials(prev=>{const nxt=prev.filter(x=>x.name!==m.name);setSelectedMaterial(nxt[0]||null);return nxt;});}} style={{border:0,background:"transparent",color:"#1d4ed8",cursor:"pointer",fontWeight:900,padding:0}}>✕</button>
+            </span>)}
+          </div>}
+          <details><summary style={{cursor:"pointer",fontSize:12,color:"#2459a6",fontWeight:700}}>Oppure scegli dall'archivio file già caricati</summary><div style={{marginTop:6}}><RemoteMaterials compact multiSelect selectedItems={selectedMaterials} actionLabel="Allega" onUse={items=>{const list=(Array.isArray(items)?items:[items]).filter(Boolean).slice(0,5);setSelectedMaterials(list);setSelectedMaterial(list[0]||null);}}/></div></details>
+        </div>}
+        {genForm.type==="quiz"&&<Field label="Formato delle domande"><select value={genForm.questionType} onChange={e=>setGenForm({...genForm,questionType:e.target.value})}><option value="single">Risposta singola</option><option value="multiple">Risposta multipla</option><option value="truefalse">Vero o falso</option><option value="completion">Completamento</option><option value="mixed">Misto</option><option value="custom">✨ Altro tipo personalizzato (specifica o carica esempio)</option></select></Field>}
+        {genForm.type==="quiz"&&genForm.questionType==="custom"&&<div style={{gridColumn:"1 / -1",padding:13,borderRadius:12,border:"1.5px solid #c4b5fd",background:"#faf5ff",display:"grid",gap:10}}>
+          <b style={{fontSize:13.5,color:"#5b21b6"}}>✨ Tipologia di esercizi personalizzata (con esempio esterno)</b>
+          <Field label="Descrivi il tipo di esercizi che vuoi generare *">
+            <textarea rows={3} value={genForm.customExerciseSpec||""} onChange={e=>setGenForm({...genForm,customExerciseSpec:e.target.value})} placeholder="Es. Trova l'errore nella frase, analisi logica/grammaticale guidata, collega causa ed effetto, esercizi di trasformazione o comprensione su modello personalizzato…"/>
+          </Field>
+          <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+            <label className="secondary" style={{display:"inline-flex",alignItems:"center",gap:6,cursor:"pointer",padding:"7px 12px",borderRadius:9,fontSize:12.5,fontWeight:700,borderColor:"#a78bfa",color:"#5b21b6"}}>
+              <Plus size={14}/> {customExampleBusy?"Caricamento esempio…":"📎 Carica file di esempio esterno (PDF, immagine, Word)"}
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" onChange={uploadCustomExampleFile} disabled={customExampleBusy} style={{display:"none"}}/>
+            </label>
+            {customExampleFile&&<span style={{display:"inline-flex",alignItems:"center",gap:6,padding:"5px 10px",borderRadius:999,background:"#ede9fe",color:"#5b21b6",fontSize:12,fontWeight:700}}>
+              <FileText size={13}/>{customExampleFile.name.replace(/^\d{10,}_[0-9a-f-]{36}_/i,"")}
+              <button type="button" onClick={()=>setCustomExampleFile(null)} style={{border:0,background:"transparent",color:"#5b21b6",cursor:"pointer",fontWeight:900,padding:0}}>✕</button>
+            </span>}
+          </div>
+          <Field label="Oppure incolla qui un esempio testuale di esercizio (facoltativo)">
+            <textarea rows={2} value={genForm.customExerciseExampleText||""} onChange={e=>setGenForm({...genForm,customExerciseExampleText:e.target.value})} placeholder="Incolla 1 esempio di consegna e risposta per far capire all'AI esattamente lo stile che desideri…"/>
+          </Field>
+        </div>}
       </div>
       {genForm.type==="math"&&<div className="settings-card" style={{marginTop:12,display:"grid",gap:12,border:"2px solid #2563eb",background:"#eff6ff"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
