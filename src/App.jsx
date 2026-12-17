@@ -3815,7 +3815,8 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
         const prCount=mMode==="exercises"?0:Math.max(1,Math.min(6,Number(genForm.mathProblemCount)||2));
         const subj=genForm.subject||"Matematica";
         const baseTopic=useMaterial?chosenMaterialNames.join(", "):useSet?chosenSet.title:genForm.topic;
-        const baseGoal=useMaterial?"Ricava i contenuti esclusivamente dai documenti selezionati":useSet?`Contenuti ricavati dal set: ${chosenSet.title}`:genForm.goal;
+        const extraMathPrompt=genForm.extraInstructions?.trim()?` [PROMPT DOCENTE PER DIVERSIFICARE GLI ESERCIZI: ${genForm.extraInstructions.trim()}]`:"";
+        const baseGoal=(useMaterial?"Ricava i contenuti esclusivamente dai documenti selezionati":useSet?`Contenuti ricavati dal set: ${chosenSet.title}`:genForm.goal)+extraMathPrompt;
         const mathConfig={mathMode:mMode,exerciseCount:exCount,problemCount:prCount,deliveryMode:genForm.mathDeliveryMode||"guided",tutorEnabled:genForm.mathTutorEnabled!==false};
         const fetchMathBatch=async(kind,wantedCount)=>{
           const directive=buildMathLevelDirective(targetSchoolOrder,genForm.level||"Base",subj,kind);
@@ -3903,7 +3904,8 @@ Indica esattamente quali disegni in bianco e nero, sagome o cartamodelli stampar
       }
       const aiGameTypes=["matching","sequence","memory","word","math","wheel","millionaire","crossword","caduta_libera","eredita","passaparola","rischiattutto","voxel_world","isola_royale","spatial_console","trivial_pursuit"];
       if(aiGameTypes.includes(genForm.type)){
-        const srcPayload=useMaterial?{materialName:chosenMaterialNames[0],materialNames:chosenMaterialNames}:useSet?{sourceText:setSourceText,sourceTitle:chosenSet.title}:{subject:genForm.subject,topic:genForm.topic,goal:genForm.goal};
+        const gameExtraPrompt=genForm.extraInstructions?.trim()||"";
+        const srcPayload=useMaterial?{materialName:chosenMaterialNames[0],materialNames:chosenMaterialNames,...(gameExtraPrompt?{goal:`[PROMPT DOCENTE PER DIVERSIFICARE GLI ESERCIZI: ${gameExtraPrompt}]`,teacherInstructions:gameExtraPrompt}:{})}:useSet?{sourceText:setSourceText,sourceTitle:chosenSet.title,...(gameExtraPrompt?{goal:`[PROMPT DOCENTE: ${gameExtraPrompt}]`,teacherInstructions:gameExtraPrompt}:{})}:{subject:genForm.subject,topic:genForm.topic,goal:[genForm.goal,gameExtraPrompt?`[PROMPT DOCENTE: ${gameExtraPrompt}]`:""].filter(Boolean).join(" "),...(gameExtraPrompt?{teacherInstructions:gameExtraPrompt}:{})};
         const response=await apiFetch("/api/generate-interactive-activity",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({activityType:genForm.type,...srcPayload,schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count,activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.error||`Errore del server AI (${response.status}).`);
@@ -3932,8 +3934,7 @@ ${genForm.customExerciseExampleText.trim()}]`:""
             goal:combinedGoal
           };
       const apiQuestionType=genForm.questionType==="custom"?"mixed":(genForm.questionType||"single");
-      const response=await apiFetch("/api/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...quizSrcPayload,teacherInstructions:[extraDir,customDirective].filter(Boolean).join("
-"),schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count:Math.max(3,Math.min(30,Number.isInteger(requestedCount)?requestedCount:5)),questionType:apiQuestionType,activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
+      const response=await apiFetch("/api/generate-quiz",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...quizSrcPayload,teacherInstructions:[extraDir,customDirective].filter(Boolean).join("\n"),schoolOrder:targetSchoolOrder,studentAdaptation,level:genForm.level||"Base",count:Math.max(3,Math.min(30,Number.isInteger(requestedCount)?requestedCount:5)),questionType:apiQuestionType,activityLanguage:genForm.activityLanguage||"it",englishLab:["inglese","english"].includes(String(genForm.subject||"").trim().toLowerCase())})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error||`Errore del server AI (${response.status}).`);
       const questions=data.questions;
@@ -4445,7 +4446,7 @@ ${currentSnippet}`;
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v72 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v74 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -5234,7 +5235,12 @@ ${currentSnippet}`;
           <option value="">Scegli un set didattico o riassunto…</option>
           {activities.filter(x=>["study_set","study_summary","english_reading","guided_lesson"].includes(x.type)||Boolean(x.content)).map(x=><option key={x.id} value={String(x.id)}>{x.title} ({activityTypeLabel(x.type)})</option>)}
         </select>
-        <small>L'AI utilizzerà il riassunto e i contenuti del set selezionato per generare il gioco o il quiz.</small>
+        <small>L'AI utilizzerà il riassunto e i contenuti del set selezionato per generare il gioco, la verifica o il quiz.</small>
+        <div style={{padding:12,borderRadius:12,border:"1.5px solid #93c5fd",background:"#f8fbff"}}>
+          <Field label="✍️ Prompt / indicazioni per diversificare gli esercizi dal Set didattico (facoltativo)">
+            <textarea rows={3} value={genForm.type==="simulation"?genForm.topic:(genForm.extraInstructions||"")} onChange={e=>genForm.type==="simulation"?setGenForm({...genForm,topic:e.target.value}):setGenForm({...genForm,extraInstructions:e.target.value})} placeholder={genForm.type==="simulation"?"Es. Aggiungi cronometro, slider per la massa e tabella delle misure…":"Es. Diversifica gli esercizi: 3 domande di comprensione, 2 esercizi pratici di applicazione e 2 di riconoscimento; concentrati sui concetti chiave con frasi brevi…"}/>
+          </Field>
+        </div>
       </div> : generationMode==="material"? <div className="settings-card" style={{display:"grid",gap:10,marginBottom:16}}>
         <b>Materiali da analizzare (uno o più file · max 5)</b>
         {(selectedMaterials.length?selectedMaterials:(selectedMaterial?[selectedMaterial]:[])).length>0 ? <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
@@ -5251,7 +5257,7 @@ ${currentSnippet}`;
           <b style={{display:"block",fontSize:12,marginBottom:6}}>Oppure seleziona uno o più file già presenti nel tuo archivio:</b>
           <RemoteMaterials compact multiSelect selectedItems={selectedMaterials} actionLabel="Usa insieme" onUse={items=>{const list=(Array.isArray(items)?items:[items]).filter(Boolean).slice(0,5);setSelectedMaterials(list);setSelectedMaterial(list[0]||null);setGenError("");}}/>
         </div>
-        <Field label="Indicazioni aggiuntive del docente sui file (facoltative)"><textarea rows={3} value={genForm.type==="simulation"?genForm.topic:(genForm.extraInstructions||"")} onChange={e=>genForm.type==="simulation"?setGenForm({...genForm,topic:e.target.value}):setGenForm({...genForm,extraInstructions:e.target.value})} placeholder={genForm.type==="simulation"?"Es. Aggiungi cronometro, slider per la massa e tabella delle misure…":"Es. Concentrati solo sul capitolo 2, usa frasi brevi, inserisci domande pratiche o un livello progressivo…"}/></Field>
+        <div style={{padding:12,borderRadius:12,border:"1.5px solid #93c5fd",background:"#f8fbff"}}><Field label="✍️ Prompt / indicazioni per diversificare gli esercizi sui file caricati (facoltativo)"><textarea rows={3} value={genForm.type==="simulation"?genForm.topic:(genForm.extraInstructions||"")} onChange={e=>genForm.type==="simulation"?setGenForm({...genForm,topic:e.target.value}):setGenForm({...genForm,extraInstructions:e.target.value})} placeholder={genForm.type==="simulation"?"Es. Aggiungi cronometro, slider per la massa e tabella delle misure…":"Es. Diversifica gli esercizi: 3 domande di comprensione, 2 esercizi pratici di applicazione e 2 di riconoscimento; concentrati solo sul capitolo 2 con frasi brevi…"}/></Field></div>
       </div> : <div className="form-grid">
         {genForm.type==="simulation"?<>
           <Field label="Disciplina scientifica"><select value={["Matematica","Fisica","Chimica","Scienze","Elettronica / Elettrotecnica"].includes(genForm.subject)?genForm.subject:"Fisica"} onChange={e=>setGenForm(v=>({...v,subject:e.target.value}))}>
