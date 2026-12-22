@@ -2798,6 +2798,47 @@ export default function App(){
   const [showSimModal,setShowSimModal]=useState(false);
   const [simBusy,setSimBusy]=useState(false);
   const [simForm,setSimForm]=useState({subject:"Fisica",topic:"",goal:"",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª"});
+  const [showAiStudioModal,setShowAiStudioModal]=useState(false);
+  const [aiStudioForm,setAiStudioForm]=useState({title:"",subject:"Fisica",schoolOrder:"Scuola secondaria di secondo grado - classe 1ª",goal:"",html:"",shareOnSister:true});
+  const [aiStudioBusy,setAiStudioBusy]=useState(false);
+  const AI_STUDIO_PROMPT=`Crea un laboratorio didattico interattivo completo in UN UNICO FILE HTML5 autocontenuto (CSS e JavaScript inline, nessuna libreria esterna o CDN).\nArgomento: [SCRIVI QUI L'ARGOMENTO]\nClasse/Livello: [ES. 1ª Superiore / 3ª Primaria]\nRequisiti: interfaccia pulita e colorata in italiano, responsiva per LIM/PC/tablet, controlli interattivi chiari (slider, pulsanti, simulazione o gioco pratico), feedback immediato per lo studente e formule matematiche ben formattate. Restituisci SOLO il codice HTML completo da <!doctype html> a </html>.`;
+  const importFromAiStudio=async(andLaunch=false)=>{
+    const raw=String(aiStudioForm.html||"").trim();
+    const cleaned=raw.replace(/^```(?:html|htm)?\s*/i,"").replace(/\s*```$/,"").trim();
+    if(!cleaned||!cleaned.includes("<"))return notify("Incolla il codice HTML oppure carica un file .html generato con Google AI Studio.");
+    const titleMatch=cleaned.match(/<title[^>]*>([^<]{2,100})<\/title>/i);
+    const cleanTitle=(aiStudioForm.title||"").trim()||(titleMatch?titleMatch[1].trim():"")||`Laboratorio AI Studio · ${aiStudioForm.subject}`;
+    setAiStudioBusy(true);
+    try{
+      const act={
+        id:Date.now(),
+        type:"simulation",
+        status:"approved",
+        title:cleanTitle,
+        goal:(aiStudioForm.goal||"").trim()||`Laboratorio interattivo creato con Google AI Studio (${aiStudioForm.subject})`,
+        subject:aiStudioForm.subject||"Scienze",
+        schoolOrder:aiStudioForm.schoolOrder||"Scuola secondaria di secondo grado - classe 1ª",
+        level:"Base",
+        activityLanguage:"it",
+        simulationHtml:cleaned,
+        createdAt:new Date().toISOString(),
+        approvedAt:new Date().toISOString(),
+        assignedTo:[],
+        studentResults:[],
+        generator:"google-ai-studio",
+        aiModel:"Google AI Studio"
+      };
+      persistActivities([...activities,act]);
+      if(aiStudioForm.shareOnSister){
+        await publishToSharedResources(act);
+      }else{
+        notify(`Laboratorio «${act.title}» importato in ImparaPlay!`);
+      }
+      setShowAiStudioModal(false);
+      setAiStudioForm(v=>({...v,title:"",goal:"",html:""}));
+      if(andLaunch)startActivity(act);
+    }finally{setAiStudioBusy(false);}
+  };
   const finishStudentActivity=async(points,total,tries,details={})=>{
     setScore(points);setAttempts(tries);setFinalResultDetails(details||null);
     if(!selectedActivity)return;
@@ -4494,7 +4535,7 @@ ${currentSnippet}`;
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v78 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v79 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -4662,7 +4703,7 @@ ${currentSnippet}`;
   <RichTextEditor value={udaResult.contentHtml||plainTextToRichHtml(udaResult.content||"")} minHeight={360} onChange={html=>setUdaResult(r=>({...r,contentHtml:html,content:richHtmlToText(html)}))}/>
 </section>}
 </>}
-{view==="workshops"&&role==="teacher"&&<><PageTitle title="Laboratori pratici interattivi" desc="Crea veri giochi pratici interattivi (es. preparare una pizza virtuale con le proporzioni, ordinare la routine della giornata, riempire lo zaino, fare la spesa) oppure guide operative cartacee per l'aula."/>
+{view==="workshops"&&role==="teacher"&&<><PageTitle title="Laboratori pratici interattivi" desc="Crea veri giochi pratici interattivi (es. preparare una pizza virtuale con le proporzioni, ordinare la routine della giornata, riempire lo zaino, fare la spesa) oppure guide operative cartacee per l'aula." action={<button className="secondary" style={{borderColor:"#2563eb",color:"#1d4ed8",fontWeight:700}} onClick={()=>{setAiStudioForm(v=>({...v,subject:"Laboratori pratici"}));setShowAiStudioModal(true);}}>📥 Importa da Google AI Studio</button>}/>
 <div className="settings-card" style={{display:"grid",gap:14,marginBottom:18,width:"100%",maxWidth:"none",minWidth:0,boxSizing:"border-box",border:"1.5px solid #bfdbfe"}}>
   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
     <div>
@@ -4876,7 +4917,7 @@ ${currentSnippet}`;
     <button type="button" className="secondary" onClick={()=>{openGameGenerator("spatial_console");setGenForm(v=>({...v,subject:"Sostegno / Inclusione",topic:"Percorsi spaziali con animali e oggetti quotidiani",goal:"Imparare le direzioni e i concetti spaziali di base",level:"Iniziale"}));}}>✨ Genera nuovi percorsi AI</button>
   </div>
 </div><div className="quick-grid">{[{id:"quiz",icon:CircleHelp,title:"Quiz classico",desc:"Domande, alternative, aiuti e spiegazioni."},{id:"caduta_libera",icon:Sparkles,title:"Caduta Libera",desc:"Indovina la parola con lettere svelate prima di finire nella botola (3 vite)."},{id:"eredita",icon:GraduationCap,title:"L'Eredità",desc:"Sfida a quiz con montepremi e prova finale de La Ghigliottina con 5 indizi."},{id:"passaparola",icon:Clock,title:"Passaparola",desc:"Il celebre Rosone alfabetico A-Z: rispondi o passa la parola per tornare dopo."},{id:"millionaire",icon:GraduationCap,title:"Chi vuole essere Milionario",desc:"Scalata a premi con difficoltà crescente, 50:50, pubblico, telefonata a casa e traguardi."},{id:"crossword",icon:FileText,title:"Cruciverba",desc:"Cartellone interattivo online stile Settimana Enigmistica con Orizzontali, Verticali e stampa A4."},{id:"memory",icon:Brain,title:"Memory",desc:"Coppie di parole, concetti e definizioni; puoi aggiungere immagini."},{id:"matching",icon:CheckCircle2,title:"Abbinamenti",desc:"Collega termini, definizioni, immagini e caratteristiche."},{id:"sequence",icon:ListChecks,title:"Riordina",desc:"Metti in ordine passaggi, fasi e sequenze logiche."},{id:"word",icon:BookOpen,title:"Completa parola",desc:"Indizi e parole-chiave da completare."},{id:"wheel",icon:Sparkles,title:"Ruota della Fortuna (TV)",desc:"10 round a tabellone con frasi di ripasso, avversari virtuali, squadre e Battaglia veloce."},{id:"rischiattutto",icon:GraduationCap,title:"Rischiatutto (Mike Bongiorno)",desc:"Preliminari, tabellone a categorie con Jolly e Rischio, più domanda finale in cabina."},{id:"voxel_world",icon:Gamepad2,title:"Mondo a Blocchi 3D (stile Minecraft)",desc:"Costruisci con mattoncini 3D per tutte le materie! Sfide a quiz + cantiere attivo con aree, volumi, frazioni e controllo Webcam."},{id:"isola_royale",icon:Sparkles,title:"Isola Royale (stile Fortnite)",desc:"Atterra dal Bus sull’isola, apri Forzieri del Sapere, usa Scudo Blu, Fortini e Radar 50:50 prima che la Tempesta si chiuda! Con Webcam e QR Live."},{id:"trivial_pursuit",icon:GraduationCap,title:"Trivial Didattico (stile Trivial Pursuit)",desc:"Tabellone circolare a 6 categorie colorate, dado 3D, spicchi da conquistare, squadre alla LIM, Webcam, QR Live e stampa domande + risultati!"},{id:"spatial_console",icon:Brain,title:"Console Spaziale · Orientamento CAA",desc:"Percorsi spaziali e concetti topologici (Sinistra/Destra, Su/Giù, Dentro/Fuori, Vicino/Lontano, Davanti/Dietro, Aperto/Chiuso, Alto/Basso) con Webcam e 6 lingue."}].map(g=><div className="quick-card" key={g.id} style={{display:"flex",alignItems:"center",gap:14}}><div className="quick-icon"><g.icon size={22}/></div><div style={{flex:1,minWidth:0}}><h3>{g.title}</h3><p>{g.desc}</p><button className="text-btn" onClick={()=>openGameGenerator(g.id)}><Sparkles size={15}/>Genera con AI <ChevronRight size={15}/></button></div></div>)}</div><div className="section-head" style={{marginTop:24}}><div><h2>Giochi creati</h2><p>Puoi avviare e giocare subito qualsiasi gioco, anche in bozza o non assegnato.</p></div></div><ActivityList activities={activities.filter(a=>["quiz","caduta_libera","eredita","passaparola","millionaire","rischiattutto","voxel_world","isola_royale","spatial_console","trivial_pursuit","crossword","memory","matching","sequence","timeline","word","wheel"].includes(a.type))} t={t} onApprove={approve} onPlay={startActivity} onDelete={deleteActivity} onReview={a=>{setReviewActivity(a);setView("review")}} onExport={exportActivity} onAssign={openAssign} onShare={publishToSharedResources} sharedSourceIds={sharedSourceIds} sharedBusyId={sharedBusyId}/></>}
-        {view==="science"&&role==="teacher"&&<><PageTitle title="Laboratorio scientifico" desc="Scegli una disciplina per creare esercizi o un vero laboratorio simulato (da tue istruzioni o da file), oppure avvia uno dei banchi pronti." action={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="secondary" onClick={()=>{openGameGenerator("voxel_world");setGenForm(v=>({...v,subject:"Matematica",topic:"Aree, volumi e frazioni con i blocchi",goal:"Costruire figure geometriche e risolvere sfide matematiche con i mattoncini 3D"}));}}>🧱 Mondo a Blocchi 3D</button><button className="primary" onClick={()=>openScienceGenerator("Fisica","simulation")}><Sparkles size={17}/>Crea laboratorio con AI</button></div>}/>
+        {view==="science"&&role==="teacher"&&<><PageTitle title="Laboratorio scientifico" desc="Scegli una disciplina per creare esercizi o un vero laboratorio simulato (da tue istruzioni o da file), oppure avvia uno dei banchi pronti." action={<div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="secondary" onClick={()=>{openGameGenerator("voxel_world");setGenForm(v=>({...v,subject:"Matematica",topic:"Aree, volumi e frazioni con i blocchi",goal:"Costruire figure geometriche e risolvere sfide matematiche con i mattoncini 3D"}));}}>🧱 Mondo a Blocchi 3D</button><button className="secondary" style={{borderColor:"#2563eb",color:"#1d4ed8",fontWeight:700}} onClick={()=>{setAiStudioForm(v=>({...v,subject:"Fisica"}));setShowAiStudioModal(true);}}>📥 Importa da Google AI Studio</button><button className="primary" onClick={()=>openScienceGenerator("Fisica","simulation")}><Sparkles size={17}/>Crea laboratorio con AI</button></div>}/>
           <div className="section-head" style={{marginTop:4}}><div><h2>🧪 Banchi di laboratorio interattivi (pronti all'uso)</h2><p>Esperimenti precisi e sempre pronti da proiettare alla LIM, salvare, assegnare o condividere.</p></div></div>
           <div className="quick-grid">{[
             {kind:"pendulum",icon:Clock,title:"Fisica · Pendolo e errori di misurazione",desc:"Avvio simultaneo pendolo+cronometro, scelta numero oscillazioni (N), ambiente sotto vuoto o in aria e calcolo errori."},
@@ -5590,6 +5631,56 @@ ${currentSnippet}`;
       {!englishState.busy&&!englishState.exBusy&&bgEnglishReady&&<div role="status" style={{background:"#166534",color:"#fff",padding:"11px 14px",borderRadius:12,boxShadow:"0 10px 28px rgba(15,23,42,.25)",display:"flex",alignItems:"center",gap:10,fontSize:13,fontWeight:700}}><CheckCircle2 size={17}/><span>Laboratorio di lingue pronto!</span><button type="button" onClick={()=>{setBgEnglishReady(false);setView("english");}} style={{background:"#fff",color:"#166534",border:0,borderRadius:8,padding:"5px 10px",fontWeight:800,cursor:"pointer",fontSize:12,marginLeft:"auto"}}>Apri</button><button type="button" onClick={()=>setBgEnglishReady(false)} style={{background:"transparent",color:"#fff",border:0,cursor:"pointer",fontWeight:800}}>✕</button></div>}
       {!simBusy&&bgSimReady&&<div role="status" style={{background:"#166534",color:"#fff",padding:"11px 14px",borderRadius:12,boxShadow:"0 10px 28px rgba(15,23,42,.25)",display:"flex",alignItems:"center",gap:10,fontSize:13,fontWeight:700}}><CheckCircle2 size={17}/><span>Simulazione pronta: {bgSimReady.title}</span><button type="button" onClick={()=>{startActivity(bgSimReady);setBgSimReady(null);}} style={{background:"#fff",color:"#166534",border:0,borderRadius:8,padding:"5px 10px",fontWeight:800,cursor:"pointer",fontSize:12,marginLeft:"auto"}}>Avvia</button><button type="button" onClick={()=>setBgSimReady(null)} style={{background:"transparent",color:"#fff",border:0,cursor:"pointer",fontWeight:800}}>✕</button></div>}
     </div>
+    {showAiStudioModal&&<Modal title="📥 Importa laboratorio da Google AI Studio" subtitle="Carica un file .html oppure incolla il codice HTML5 generato su Google AI Studio: verrà salvato in ImparaPlay e, se vuoi, pubblicato subito anche sulla piattaforma sorella (ImparaPlay-View)." onClose={()=>!aiStudioBusy&&setShowAiStudioModal(false)}>
+      <div style={{padding:"10px 12px",borderRadius:10,background:"#eff6ff",border:"1px solid #bfdbfe",display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap",marginBottom:12}}>
+        <div style={{fontSize:12.5,color:"#1e3a8a"}}><b>Non hai ancora il file?</b> Copia il prompt pronto e incollalo su Google AI Studio per ottenere un file HTML5 compatibile al 100%.</div>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          <button type="button" className="secondary" style={{fontSize:12,padding:"6px 10px"}} onClick={()=>{navigator.clipboard?.writeText(AI_STUDIO_PROMPT);notify("Prompt copiato! Incollalo su Google AI Studio.");}}><Copy size={14}/> Copia prompt</button>
+          <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer" className="secondary" style={{fontSize:12,padding:"6px 10px",textDecoration:"none",display:"inline-flex",alignItems:"center",gap:5}}>↗ Apri Google AI Studio</a>
+        </div>
+      </div>
+      <div className="form-grid">
+        <Field label="Titolo del laboratorio"><input value={aiStudioForm.title} onChange={e=>setAiStudioForm(v=>({...v,title:e.target.value}))} placeholder="Es. Circuito elettrico interattivo (o lascia vuoto per leggerlo dal file)"/></Field>
+        <Field label="Disciplina / Ambito"><select value={aiStudioForm.subject} onChange={e=>setAiStudioForm(v=>({...v,subject:e.target.value}))}>
+          <option value="Fisica">Fisica</option>
+          <option value="Matematica">Matematica</option>
+          <option value="Chimica">Chimica</option>
+          <option value="Scienze">Scienze</option>
+          <option value="Elettronica / Elettrotecnica">Elettronica / Elettrotecnica</option>
+          <option value="Informatica">Informatica</option>
+          <option value="Laboratori pratici">Laboratori pratici / Autonomie</option>
+          <option value="Italiano">Italiano</option>
+          <option value="Inglese">Inglese / Lingue</option>
+          <option value="Storia">Storia / Geografia / Diritto</option>
+          <option value="Sostegno / Inclusione">Sostegno / Inclusione</option>
+        </select></Field>
+        <Field label="Livello scolastico"><select value={aiStudioForm.schoolOrder} onChange={e=>setAiStudioForm(v=>({...v,schoolOrder:e.target.value}))}>
+          <option value="Scuola primaria">Scuola primaria</option>
+          <option value="Scuola secondaria di primo grado">Scuola secondaria di primo grado (Medie)</option>
+          <option value="Scuola secondaria di secondo grado - classe 1ª">Secondaria di 2° grado · Biennio</option>
+          <option value="Scuola secondaria di secondo grado - classe 4ª">Secondaria di 2° grado · Triennio</option>
+          <option value="Università">Università</option>
+        </select></Field>
+        <Field label="Obiettivo didattico (facoltativo)"><input value={aiStudioForm.goal} onChange={e=>setAiStudioForm(v=>({...v,goal:e.target.value}))} placeholder="Es. Esplorare la legge di Ohm variando tensione e resistenza"/></Field>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",margin:"8px 0"}}>
+        <label className="secondary" style={{display:"inline-flex",alignItems:"center",gap:7,cursor:"pointer",padding:"8px 12px",borderRadius:9,fontWeight:700,fontSize:13}}>
+          📂 Carica file .html da Google AI Studio
+          <input type="file" accept=".html,.htm,.txt" style={{display:"none"}} onChange={e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{setAiStudioForm(v=>({...v,html:String(reader.result||""),title:v.title||f.name.replace(/\.[^.]+$/,"")}));notify(`File «${f.name}» caricato!`);};reader.readAsText(f);e.target.value="";}}/>
+        </label>
+        <small style={{color:"#64748b"}}>oppure incolla direttamente il codice HTML qui sotto:</small>
+      </div>
+      <Field label="Codice HTML5 generato su Google AI Studio"><textarea rows={7} value={aiStudioForm.html} onChange={e=>setAiStudioForm(v=>({...v,html:e.target.value}))} placeholder="<!doctype html>\n<html>...</html>" style={{fontFamily:"monospace",fontSize:12}}/></Field>
+      <label style={{display:"flex",alignItems:"center",gap:9,padding:"10px 12px",borderRadius:10,background:"#f0fdf4",border:"1px solid #86efac",fontSize:13.5,fontWeight:700,color:"#166534",cursor:"pointer",marginTop:6}}>
+        <input type="checkbox" checked={aiStudioForm.shareOnSister} onChange={e=>setAiStudioForm(v=>({...v,shareOnSister:e.target.checked}))}/>
+        🌐 Pubblica subito anche sulla piattaforma sorella (ImparaPlay-View)
+      </label>
+      <div className="modal-actions">
+        <button className="secondary" disabled={aiStudioBusy} onClick={()=>setShowAiStudioModal(false)}>Annulla</button>
+        <button className="secondary" disabled={aiStudioBusy||!aiStudioForm.html.trim()} onClick={()=>importFromAiStudio(false)}>{aiStudioBusy?"Salvataggio…":"💾 Salva"}</button>
+        <button className="primary" disabled={aiStudioBusy||!aiStudioForm.html.trim()} onClick={()=>importFromAiStudio(true)}>{aiStudioBusy?"Salvataggio…":"▶ Salva e Apri subito"}</button>
+      </div>
+    </Modal>}
     {showSimModal&&<Modal title="✨ Genera simulazione scientifica con AI" subtitle="Descrivi un esperimento di Fisica, Chimica, Elettronica/Elettrotecnica o Matematica: Gemini creerà un banco interattivo HTML5 pronto da usare." onClose={()=>setShowSimModal(false)}>
       <div className="form-grid">
         <Field label="Disciplina"><select value={simForm.subject} onChange={e=>setSimForm(v=>({...v,subject:e.target.value}))}>
