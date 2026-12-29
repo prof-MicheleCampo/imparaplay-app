@@ -2809,7 +2809,7 @@ export default function App(){
     return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${tEsc}</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(145deg,#eff6ff,#f8fafc);font-family:system-ui,-apple-system,Arial,sans-serif;color:#0f172a}.card{max-width:620px;width:100%;background:#fff;border:2px solid #bfdbfe;border-radius:20px;padding:28px;box-shadow:0 14px 36px rgba(30,58,138,.10);display:grid;gap:14px;text-align:center}.badge{display:inline-block;margin:0 auto;padding:5px 12px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:800;letter-spacing:.04em}h1{margin:0;font-size:24px;color:#17365d}p{margin:0;font-size:15px;color:#475569;line-height:1.55}.meta{font-size:13px;color:#64748b;font-weight:600}.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 20px rgba(37,99,235,.28)}.cta:hover{filter:brightness(1.06)}.url-box{font-size:12px;color:#64748b;word-break:break-all;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}</style></head><body><div class="card"><span class="badge">✨ APP GOOGLE AI STUDIO · ${sEsc}</span><h1>${tEsc}</h1>${oEsc?`<div class="meta">${oEsc}</div>`:""}<p>${gEsc}</p><a class="cta" href="${uEsc}" target="_blank" rel="noopener noreferrer">🚀 Apri App originale a schermo intero</a><div class="url-box">${uEsc}</div></div></body></html>`;
   };
   const [aiStudioBusy,setAiStudioBusy]=useState(false);
-  const AI_STUDIO_PROMPT=`Crea un laboratorio didattico interattivo completo in UN UNICO FILE HTML5 autocontenuto (CSS e JavaScript inline, nessuna libreria esterna o CDN).\nArgomento: [SCRIVI QUI L'ARGOMENTO]\nClasse/Livello: [ES. 1ª Superiore / 3ª Primaria]\nRequisiti: interfaccia pulita e colorata in italiano, responsiva per LIM/PC/tablet, controlli interattivi chiari (slider, pulsanti, simulazione o gioco pratico), feedback immediato per lo studente e formule matematiche ben formattate. Restituisci SOLO il codice HTML completo da <!doctype html> a </html>.`;
+  const AI_STUDIO_PROMPT=`Crea un laboratorio didattico interattivo completo in UN UNICO FILE HTML5 autocontenuto (CSS e JavaScript inline, nessuna libreria esterna o CDN).\nArgomento: [SCRIVI QUI L'ARGOMENTO]\nClasse/Livello: [ES. 1ª Superiore / 3ª Primaria]\nRequisiti: interfaccia pulita e colorata in italiano, responsiva per LIM/PC/tablet/smartphone (niente altezze fisse o overflow hidden), controlli interattivi realizzati sempre con veri tag <button> ben etichettati (compatibili con la scansione facciale Webcam di ImparaPlay), campi compilabili in qualsiasi ordine, feedback immediato per lo studente e formule matematiche ben formattate. Restituisci SOLO il codice HTML completo da <!doctype html> a </html>.`;
   const importFromAiStudio=async(andLaunch=false)=>{
     const isLink=(aiStudioForm.mode||"link")==="link";
     let cleanUrl="",cleanedHtml="",cleanTitle="";
@@ -4556,7 +4556,7 @@ ${currentSnippet}`;
     `}</style>
     <div className="mobile-nav-backdrop" onClick={()=>setMobileNavOpen(false)} aria-hidden="true"/>
     <aside className="sidebar" aria-label="Menu principale">
-      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v81 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
+      <div className="brand"><div className="brand-mark"><GraduationCap size={23}/></div><div><b>ImparaPlay App</b><small>Gestionale v82 · PC &amp; Mobile</small></div><button type="button" className="sidebar-mobile-close" onClick={()=>setMobileNavOpen(false)} aria-label="Chiudi menu"><X size={18}/></button></div>
       {teacherAccess.role!=="student"&&<div className="role-switch"><button className={role==="teacher"?"selected":""} onClick={()=>{setRole("teacher");navigateView("dashboard")}}>{t.teacher}</button><button className={role==="student"?"selected":""} onClick={()=>{setRole("student");navigateView("student")}}>{t.student}</button></div>}
       {role==="teacher" ? <><div className="nav-label">WORKSPACE</div><nav>{nav.map(([id,Icon,label])=><button key={id} className={`nav-item ${view===id?"active":""}`} onClick={()=>navigateView(id)}><Icon size={18}/><span>{label}</span>{id==="special"&&<span className="nav-pill">NEW</span>}</button>)}</nav></> : <div className="student-nav"><div className="nav-label">{t.studentArea}</div><div className="student-welcome"><div className="avatar student-avatar">S</div><b>{activeStudent?.name||"Seleziona studente"}</b><small>Percorso personale</small></div><button className={`nav-item ${view==="student"?"active":""}`} onClick={()=>navigateView("student")}><Gamepad2 size={18}/>{t.studentArea}</button></div>}
       <div className="sidebar-bottom">{teacherAccess.role==="student"?<button className="nav-item" onClick={()=>{setMobileNavOpen(false);logoutTeacher();}}><LogOut size={18}/>Esci</button>:<><div className="privacy-mini"><ShieldCheck size={16}/><span>{t.noDiagnosis}</span></div><button className="nav-item" onClick={()=>navigateView("settings")}><Settings size={18}/>{t.settings}</button></>}</div>
@@ -5241,7 +5241,7 @@ ${currentSnippet}`;
   </div></div>;
 })()}
         {view==="reports"&&role==="teacher"&&<ReportsDashboard activities={activities} profiles={profiles} onReview={a=>openEvaluationFor(a,a.studentProfileId,a.studentResultObj||null)}/>}
-        {view==="play"&&role==="student"&&selectedActivity&&<div className="play-wrap" style={selectedActivity.type==="english_reading"?{maxWidth:1240,width:"100%"}:undefined}>{selectedActivity.examMode&&<div role="status" style={{marginBottom:12,padding:11,borderRadius:10,background:tabSwitchCount?"#fff1f0":"#eff6ff",color:tabSwitchCount?"#991b1b":"#1d4ed8",fontWeight:700}}>Modalità verifica · cambi scheda registrati: {tabSwitchCount}/2</div>}<button className="text-btn" onClick={()=>{if(teacherAccess.role!=="student"&&playReturn.role==="teacher"){setRole("teacher");setView(playReturn.view||"games");}else{setRole("student");setView("student");}}}>← {playReturn.role==="teacher"?"Torna indietro":t.back}</button><AudioReadingBar audioLanguage={audioLanguage} onChangeLanguage={setAudioLanguage}/><div className="play-card" style={selectedActivity.type==="english_reading"?{maxWidth:"none",width:"100%"}:undefined}>{selectedActivity.type==="live_lesson"?(teacherAccess.role==="student"?<LiveLessonPlayer activity={selectedActivity} webcamPrefs={studentWebcamPrefs}/>:<LiveLessonPresenter activity={selectedActivity} onSaveLive={saveLiveResults} langCode={audioLanguage}/>):selectedActivity.type==="guided_lesson"?(()=>{const plan=selectedActivity.lessonPlan||[];const step=plan[lessonStepIndex];if(!step)return <div style={{display:"grid",gap:14,textAlign:"center"}}><span className="tag">LEZIONE COMPLETATA</span><h2>Ottimo lavoro!</h2><p>Hai completato tutte le tappe della lezione guidata.</p><p>Risposte corrette: {score} · Tempo didattico stimato: {selectedActivity.totalDurationMinutes||plan.reduce((n,x)=>n+(Number(x.durationMinutes)||0),0)} minuti</p><FaceAnswerControl {...studentWebcamPrefs} options={[]} disabled stepLabel="Lezione completata" langCode={audioLanguage} onNext={()=>finishStudentActivity(score,plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0),attempts,{lessonCompleted:true,completedSteps:plan.length,correctCount:score,questionCount:plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0)})}/><button className="primary wide" onClick={()=>finishStudentActivity(score,plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0),attempts,{lessonCompleted:true,completedSteps:plan.length,correctCount:score,questionCount:plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0)})}>Concludi la lezione</button></div>;const qs=step.questions||[];const question=qs[lessonQuestionIndex];const isFeedback=step.type==="feedback"&&question;const moveNext=()=>{setFeedback("");setAnswered(false);setSelectedAnswer(null);if(isFeedback&&lessonQuestionIndex<qs.length-1){setLessonQuestionIndex(i=>i+1);return;}setLessonQuestionIndex(0);setLessonStepIndex(i=>i+1);};return <div style={{display:"grid",gap:16}}><div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}><span className="tag">{step.type==="feedback"?"PICCOLO FEEDBACK":"MINI-LEZIONE"}</span><span style={{fontSize:13,color:"#64748b",fontWeight:700}}>Tappa {lessonStepIndex+1} di {plan.length} · circa {step.durationMinutes||3} min</span></div><div className="progress"><span style={{width:`${((lessonStepIndex+1)/Math.max(1,plan.length))*100}%`}}/></div><h2>{step.title}</h2>{step.type==="lesson"?<><article style={{whiteSpace:"normal",fontSize:17,lineHeight:1.8,padding:18,background:"#f8fafc",borderRadius:12}}><RichTextView html={step.contentHtml} text={step.content}/></article><FaceAnswerControl {...studentWebcamPrefs} options={["✅ Ho capito, continua"]} langCode={audioLanguage} stepLabel="Mini-lezione · Avanza" allowAdvanceWhileActive onSelectOption={moveNext} onNext={moveNext}/><button className="primary wide" onClick={moveNext}>Ho capito, continua <ChevronRight size={17}/></button></>:<><div style={{fontWeight:700,fontSize:17}}><RichTextView html={question?.questionHtml} text={question?.question||"Rifletti su quanto hai appena studiato."}/></div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><SpeakButton text={question?.question||""} label="Ascolta domanda"/><SpeakButton options={question?.options||[]} label="Ascolta risposte"/>{!answered&&<VoiceAnswerButton mode="options" options={question?.options||[]} langCode={audioLanguage} onSelectOption={index=>{const correct=index===Number(question.correctIndex);setSelectedAnswer(index);setAnswered(true);setAttempts(n=>n+1);if(correct)setScore(n=>n+1);setFeedback(`${correct?"Esatto!":"Non proprio."} ${question.explanation||"Rifletti sulla spiegazione e riprova nella prossima tappa."}`);}}/>}</div><FaceAnswerControl {...studentWebcamPrefs} options={question?.options||[]} disabled={answered} confirmSelection selectedIndex={facePendingQuizOpt} langCode={audioLanguage} onHighlightOption={setFaceScanIndex} onSelectOption={idx=>setFacePendingQuizOpt(idx)} onCancelOption={()=>setFacePendingQuizOpt(null)} onConfirmOption={index=>{setFacePendingQuizOpt(null);const correct=index===Number(question.correctIndex);setSelectedAnswer(index);setAnswered(true);setAttempts(n=>n+1);if(correct)setScore(n=>n+1);setFeedback(`${correct?"Esatto!":"Non proprio."} ${question.explanation||"Rifletti sulla spiegazione e riprova nella prossima tappa."}`);}} onNext={moveNext}/><div className="answer-grid">{(question?.options||[]).map((option,index)=><button key={`${lessonStepIndex}-${lessonQuestionIndex}-${index}`} className="answer" disabled={answered} style={!answered&&faceScanIndex===index?{border:"3px solid #7c3aed",background:"#f3e8ff",boxShadow:"0 0 0 4px rgba(124,58,237,.22)"}:undefined} onClick={()=>{const correct=index===Number(question.correctIndex);setSelectedAnswer(index);setAnswered(true);setAttempts(n=>n+1);if(correct)setScore(n=>n+1);setFeedback(`${correct?"Esatto!":"Non proprio."} ${question.explanation||"Rifletti sulla spiegazione e riprova nella prossima tappa."}`);}}>{!answered&&faceScanIndex===index?"👁️ ":""}{option}</button>)}</div>{feedback&&<div role="status" style={{padding:14,borderRadius:12,background:selectedAnswer===Number(question.correctIndex)?"#effaf2":"#fff7ed",color:selectedAnswer===Number(question.correctIndex)?"#166534":"#9a3412",lineHeight:1.6}}>{feedback}</div>}{answered&&<button className="primary wide" onClick={moveNext}>{lessonQuestionIndex<qs.length-1?"Prossima domanda":"Continua la lezione"} <ChevronRight size={17}/></button>}</>}</div>;})(): selectedActivity.type==="english_reading"?<EnglishReadingPlayer activity={selectedActivity} onFinish={finishStudentActivity}/>:(selectedActivity.type==="study_summary"||(selectedActivity.type==="quiz"&&!(selectedActivity.questions||[]).length&&String(selectedActivity.content||"").trim()))?<div style={{display:"grid",gap:16}}><span className="tag">{selectedActivity.type==="english_reading"?"ENGLISH READING":"RIASSUNTO"}</span><h2>{selectedActivity.title}</h2><article style={{whiteSpace:"pre-wrap",fontSize:17,lineHeight:1.8,padding:18,background:"#f8fafc",borderRadius:12}}><RichTextView html={selectedActivity.contentHtml} text={selectedActivity.content}/></article>{(selectedActivity.supportMaps?.length||selectedActivity.supportMap)&&<section style={{padding:14,border:"1px solid #dbeafe",borderRadius:12,background:"#f5f9ff",display:"grid",gap:12}}><b>🗺️ Mappe di supporto</b>{(selectedActivity.supportMaps?.length?selectedActivity.supportMaps:[selectedActivity.supportMap]).map((map,i)=><div key={map.id||`${map.name}-${i}`} style={{display:"grid",gap:7,padding:10,background:"#fff",borderRadius:10}}><b>{map.subject} · {map.name}</b>{(map.thumbnail||map.dataUrl)&&<a href={map.url||map.dataUrl||map.thumbnail} target="_blank" rel="noreferrer"><img src={map.thumbnail||map.dataUrl} alt={map.name} style={{maxWidth:"100%",maxHeight:300,objectFit:"contain",borderRadius:8,background:"white"}}/></a>}<a href={map.url||map.dataUrl||map.thumbnail} target="_blank" rel="noreferrer" className="text-btn">Apri la mappa <ChevronRight size={15}/></a></div>)}</section>}{selectedActivity.vocabulary?.length>0&&<section><h3>Vocabulary</h3><ul>{selectedActivity.vocabulary.map((v,i)=><li key={i}><b>{v.word}</b> — {v.meaning}</li>)}</ul></section>}{selectedActivity.keyPoints?.length>0&&<section><h3>Punti chiave</h3><ul>{selectedActivity.keyPoints.map((v,i)=><li key={i}>{v}</li>)}</ul></section>}{selectedActivity.questions?.length>0&&<section><h3>Comprensione</h3><ol>{selectedActivity.questions.map((v,i)=><li key={i}>{v}</li>)}</ol></section>}<button className="primary wide" onClick={()=>finishStudentActivity(1,1,1,{correctCount:0,questionCount:0,responses:[],completedContent:true})}>Ho terminato la lettura</button></div>:selectedActivity.type==="language_exercises"?<LanguageExercisesPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="simulation"?<ScienceSimulationPlayer activity={selectedActivity} onFinish={finishStudentActivity} isStudent={teacherAccess.role==="student"}/>:selectedActivity.type==="caduta_libera"?<CadutaLiberaPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults}/>:selectedActivity.type==="eredita"?<EreditaPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="passaparola"?<PassaparolaPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="millionaire"?<MillionairePlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="word"?<WordActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity}/>:selectedActivity.type==="crossword"?<CrosswordActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity}/>:selectedActivity.type==="timeline"?<SequencePlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="math"?<MathActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity}/>:selectedActivity.type==="isola_royale"?<IsolaRoyalePlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="spatial_console"?<SpatialConsolePlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="trivial_pursuit"?<TrivialPursuitPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs} isTeacher={teacherAccess.role!=="student"}/>:selectedActivity.type==="voxel_world"?<VoxelWorldPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="rischiattutto"?<RischiatuttoPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="wheel"?<WheelActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="memory"?<MemoryPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="matching"?<MatchingPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="sequence"?<SequencePlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:<>{selectedActivity.content&&<article style={{whiteSpace:"pre-wrap",padding:16,marginBottom:14,background:"#f8fafc",borderRadius:12,lineHeight:1.7}}><b>Ripasso</b><div style={{marginTop:10}}><RichTextView html={selectedActivity.contentHtml} text={selectedActivity.content}/></div></article>}{(selectedActivity.supportMaps?.length||selectedActivity.supportMap)&&<section style={{padding:14,marginBottom:14,border:"1px solid #dbeafe",borderRadius:12,background:"#f5f9ff",display:"grid",gap:10}}><b>🗺️ Mappe di supporto</b>{(selectedActivity.supportMaps?.length?selectedActivity.supportMaps:[selectedActivity.supportMap]).map((map,i)=><div key={map.id||i} style={{display:"grid",gap:6,padding:9,background:"#fff",borderRadius:9}}><b>{map.subject} · {map.name}</b>{(map.thumbnail||map.dataUrl)&&<a href={map.url||map.dataUrl||map.thumbnail} target="_blank" rel="noreferrer"><img src={map.thumbnail||map.dataUrl} alt={map.name} style={{maxWidth:"100%",maxHeight:260,objectFit:"contain"}}/></a>}<a href={map.url||map.thumbnail} target="_blank" rel="noreferrer" className="text-btn">Apri la mappa</a></div>)}</section>}<div className="play-top"><span className="tag">{t.quiz}</span><span>{qIndex+1} / {(selectedActivity.questions?.length||selectedActivity.pairs?.length||selectedActivity.items?.length||0)}</span></div><div className="progress"><span style={{width:`${(qIndex+1)/(selectedActivity.questions?.length||selectedActivity.pairs?.length||selectedActivity.items?.length||0)*100}%`}}/></div><div className="play-emoji">{selectedActivity.title.toLowerCase().includes("mesopotam")?"🏺":selectedActivity.title.toLowerCase().includes("egitt")?"🔺":selectedActivity.title.toLowerCase().includes("animal")?"🐠":"📘"}</div><div className="eyebrow">{t.question} {qIndex+1}</div><h2><RichTextView html={selectedActivity.questions[qIndex].qHtml} text={selectedActivity.questions[qIndex].q}/></h2><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><SpeakButton text={selectedActivity.questions[qIndex].q} translations={selectedActivity.questions[qIndex].speech} label="Ascolta domanda"/><SpeakButton options={selectedActivity.questions[qIndex].options||[]} label="Ascolta risposte"/>{selectedActivity.questions[qIndex].hint&&(!selectedActivity.examMode||selectedActivity.examHintsEnabled)&&<details key={`hint-${qIndex}`} style={{padding:"6px 11px",borderRadius:9,background:"#fffbeb",border:"1px solid #fcd34d",fontSize:13,color:"#92400e"}}><summary style={{cursor:"pointer",fontWeight:700}}>💡 Mostra aiuto</summary><div style={{marginTop:6,lineHeight:1.45}}>{selectedActivity.questions[qIndex].hint}</div></details>}{!answered&&<VoiceAnswerButton mode="options" options={selectedActivity.questions[qIndex].options||[]} langCode={audioLanguage} onSelectOption={idx=>{if(selectedActivity.questions[qIndex].kind==="multiple"){setSelectedMultiAnswers(prev=>prev.includes(idx)?prev:[...prev,idx]);}else{answer(idx);}}}/>}</div>{(()=>{
+        {view==="play"&&role==="student"&&selectedActivity&&<div className="play-wrap" style={selectedActivity.type==="english_reading"?{maxWidth:1240,width:"100%"}:undefined}>{selectedActivity.examMode&&<div role="status" style={{marginBottom:12,padding:11,borderRadius:10,background:tabSwitchCount?"#fff1f0":"#eff6ff",color:tabSwitchCount?"#991b1b":"#1d4ed8",fontWeight:700}}>Modalità verifica · cambi scheda registrati: {tabSwitchCount}/2</div>}<button className="text-btn" onClick={()=>{if(teacherAccess.role!=="student"&&playReturn.role==="teacher"){setRole("teacher");setView(playReturn.view||"games");}else{setRole("student");setView("student");}}}>← {playReturn.role==="teacher"?"Torna indietro":t.back}</button><AudioReadingBar audioLanguage={audioLanguage} onChangeLanguage={setAudioLanguage}/><div className="play-card" style={selectedActivity.type==="english_reading"?{maxWidth:"none",width:"100%"}:undefined}>{selectedActivity.type==="live_lesson"?(teacherAccess.role==="student"?<LiveLessonPlayer activity={selectedActivity} webcamPrefs={studentWebcamPrefs}/>:<LiveLessonPresenter activity={selectedActivity} onSaveLive={saveLiveResults} langCode={audioLanguage}/>):selectedActivity.type==="guided_lesson"?(()=>{const plan=selectedActivity.lessonPlan||[];const step=plan[lessonStepIndex];if(!step)return <div style={{display:"grid",gap:14,textAlign:"center"}}><span className="tag">LEZIONE COMPLETATA</span><h2>Ottimo lavoro!</h2><p>Hai completato tutte le tappe della lezione guidata.</p><p>Risposte corrette: {score} · Tempo didattico stimato: {selectedActivity.totalDurationMinutes||plan.reduce((n,x)=>n+(Number(x.durationMinutes)||0),0)} minuti</p><FaceAnswerControl {...studentWebcamPrefs} options={[]} disabled stepLabel="Lezione completata" langCode={audioLanguage} onNext={()=>finishStudentActivity(score,plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0),attempts,{lessonCompleted:true,completedSteps:plan.length,correctCount:score,questionCount:plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0)})}/><button className="primary wide" onClick={()=>finishStudentActivity(score,plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0),attempts,{lessonCompleted:true,completedSteps:plan.length,correctCount:score,questionCount:plan.filter(x=>x.type==="feedback").reduce((n,x)=>n+(x.questions||[]).length,0)})}>Concludi la lezione</button></div>;const qs=step.questions||[];const question=qs[lessonQuestionIndex];const isFeedback=step.type==="feedback"&&question;const moveNext=()=>{setFeedback("");setAnswered(false);setSelectedAnswer(null);if(isFeedback&&lessonQuestionIndex<qs.length-1){setLessonQuestionIndex(i=>i+1);return;}setLessonQuestionIndex(0);setLessonStepIndex(i=>i+1);};return <div style={{display:"grid",gap:16}}><div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}><span className="tag">{step.type==="feedback"?"PICCOLO FEEDBACK":"MINI-LEZIONE"}</span><span style={{fontSize:13,color:"#64748b",fontWeight:700}}>Tappa {lessonStepIndex+1} di {plan.length} · circa {step.durationMinutes||3} min</span></div><div className="progress"><span style={{width:`${((lessonStepIndex+1)/Math.max(1,plan.length))*100}%`}}/></div><h2>{step.title}</h2>{step.type==="lesson"?<><article style={{whiteSpace:"normal",fontSize:17,lineHeight:1.8,padding:18,background:"#f8fafc",borderRadius:12}}><RichTextView html={step.contentHtml} text={step.content}/></article><FaceAnswerControl {...studentWebcamPrefs} options={["✅ Ho capito, continua"]} langCode={audioLanguage} stepLabel="Mini-lezione · Avanza" allowAdvanceWhileActive onSelectOption={moveNext} onNext={moveNext}/><button className="primary wide" onClick={moveNext}>Ho capito, continua <ChevronRight size={17}/></button></>:<><div style={{fontWeight:700,fontSize:17}}><RichTextView html={question?.questionHtml} text={question?.question||"Rifletti su quanto hai appena studiato."}/></div><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><SpeakButton text={question?.question||""} label="Ascolta domanda"/><SpeakButton options={question?.options||[]} label="Ascolta risposte"/>{!answered&&<VoiceAnswerButton mode="options" options={question?.options||[]} langCode={audioLanguage} onSelectOption={index=>{const correct=index===Number(question.correctIndex);setSelectedAnswer(index);setAnswered(true);setAttempts(n=>n+1);if(correct)setScore(n=>n+1);setFeedback(`${correct?"Esatto!":"Non proprio."} ${question.explanation||"Rifletti sulla spiegazione e riprova nella prossima tappa."}`);}}/>}</div><FaceAnswerControl {...studentWebcamPrefs} options={question?.options||[]} disabled={answered} confirmSelection selectedIndex={facePendingQuizOpt} langCode={audioLanguage} onHighlightOption={setFaceScanIndex} onSelectOption={idx=>setFacePendingQuizOpt(idx)} onCancelOption={()=>setFacePendingQuizOpt(null)} onConfirmOption={index=>{setFacePendingQuizOpt(null);const correct=index===Number(question.correctIndex);setSelectedAnswer(index);setAnswered(true);setAttempts(n=>n+1);if(correct)setScore(n=>n+1);setFeedback(`${correct?"Esatto!":"Non proprio."} ${question.explanation||"Rifletti sulla spiegazione e riprova nella prossima tappa."}`);}} onNext={moveNext}/><div className="answer-grid">{(question?.options||[]).map((option,index)=><button key={`${lessonStepIndex}-${lessonQuestionIndex}-${index}`} className="answer" disabled={answered} style={!answered&&faceScanIndex===index?{border:"3px solid #7c3aed",background:"#f3e8ff",boxShadow:"0 0 0 4px rgba(124,58,237,.22)"}:undefined} onClick={()=>{const correct=index===Number(question.correctIndex);setSelectedAnswer(index);setAnswered(true);setAttempts(n=>n+1);if(correct)setScore(n=>n+1);setFeedback(`${correct?"Esatto!":"Non proprio."} ${question.explanation||"Rifletti sulla spiegazione e riprova nella prossima tappa."}`);}}>{!answered&&faceScanIndex===index?"👁️ ":""}{option}</button>)}</div>{feedback&&<div role="status" style={{padding:14,borderRadius:12,background:selectedAnswer===Number(question.correctIndex)?"#effaf2":"#fff7ed",color:selectedAnswer===Number(question.correctIndex)?"#166534":"#9a3412",lineHeight:1.6}}>{feedback}</div>}{answered&&<button className="primary wide" onClick={moveNext}>{lessonQuestionIndex<qs.length-1?"Prossima domanda":"Continua la lezione"} <ChevronRight size={17}/></button>}</>}</div>;})(): selectedActivity.type==="english_reading"?<EnglishReadingPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:(selectedActivity.type==="study_summary"||(selectedActivity.type==="quiz"&&!(selectedActivity.questions||[]).length&&String(selectedActivity.content||"").trim()))?<div style={{display:"grid",gap:16}}><span className="tag">{selectedActivity.type==="english_reading"?"ENGLISH READING":"RIASSUNTO"}</span><h2>{selectedActivity.title}</h2><article style={{whiteSpace:"pre-wrap",fontSize:17,lineHeight:1.8,padding:18,background:"#f8fafc",borderRadius:12}}><RichTextView html={selectedActivity.contentHtml} text={selectedActivity.content}/></article>{(selectedActivity.supportMaps?.length||selectedActivity.supportMap)&&<section style={{padding:14,border:"1px solid #dbeafe",borderRadius:12,background:"#f5f9ff",display:"grid",gap:12}}><b>🗺️ Mappe di supporto</b>{(selectedActivity.supportMaps?.length?selectedActivity.supportMaps:[selectedActivity.supportMap]).map((map,i)=><div key={map.id||`${map.name}-${i}`} style={{display:"grid",gap:7,padding:10,background:"#fff",borderRadius:10}}><b>{map.subject} · {map.name}</b>{(map.thumbnail||map.dataUrl)&&<a href={map.url||map.dataUrl||map.thumbnail} target="_blank" rel="noreferrer"><img src={map.thumbnail||map.dataUrl} alt={map.name} style={{maxWidth:"100%",maxHeight:300,objectFit:"contain",borderRadius:8,background:"white"}}/></a>}<a href={map.url||map.dataUrl||map.thumbnail} target="_blank" rel="noreferrer" className="text-btn">Apri la mappa <ChevronRight size={15}/></a></div>)}</section>}{selectedActivity.vocabulary?.length>0&&<section><h3>Vocabulary</h3><ul>{selectedActivity.vocabulary.map((v,i)=><li key={i}><b>{v.word}</b> — {v.meaning}</li>)}</ul></section>}{selectedActivity.keyPoints?.length>0&&<section><h3>Punti chiave</h3><ul>{selectedActivity.keyPoints.map((v,i)=><li key={i}>{v}</li>)}</ul></section>}{selectedActivity.questions?.length>0&&<section><h3>Comprensione</h3><ol>{selectedActivity.questions.map((v,i)=><li key={i}>{v}</li>)}</ol></section>}<FaceAnswerControl {...studentWebcamPrefs} options={["🔊 Ascolta riassunto","⏹ Ferma audio","✅ Ho terminato la lettura"]} langCode={audioLanguage} stepLabel="Riassunto" onSelectOption={(i)=>{if(i===0){speakInLanguage(String(selectedActivity.content||richHtmlToText(selectedActivity.contentHtml||"")||selectedActivity.title||""),audioLanguage,{force:true});}else if(i===1){stopAllSpeech();}else if(i===2){stopAllSpeech();finishStudentActivity(1,1,1,{correctCount:0,questionCount:0,responses:[],completedContent:true});}}} onNext={()=>{stopAllSpeech();finishStudentActivity(1,1,1,{correctCount:0,questionCount:0,responses:[],completedContent:true});}}/><button className="primary wide" onClick={()=>{stopAllSpeech();finishStudentActivity(1,1,1,{correctCount:0,questionCount:0,responses:[],completedContent:true});}}>Ho terminato la lettura</button></div>:selectedActivity.type==="language_exercises"?<LanguageExercisesPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="simulation"?<ScienceSimulationPlayer activity={selectedActivity} onFinish={finishStudentActivity} isStudent={teacherAccess.role==="student"} webcamPrefs={studentWebcamPrefs} langCode={audioLanguage}/>:selectedActivity.type==="caduta_libera"?<CadutaLiberaPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="eredita"?<EreditaPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="passaparola"?<PassaparolaPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="millionaire"?<MillionairePlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="word"?<WordActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="crossword"?<CrosswordActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="timeline"?<SequencePlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="math"?<MathActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="isola_royale"?<IsolaRoyalePlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="spatial_console"?<SpatialConsolePlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="trivial_pursuit"?<TrivialPursuitPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs} isTeacher={teacherAccess.role!=="student"}/>:selectedActivity.type==="voxel_world"?<VoxelWorldPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="rischiattutto"?<RischiatuttoPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="wheel"?<WheelActivityPlayer activity={selectedActivity} onFinish={finishStudentActivity} onSaveLive={saveLiveResults} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="memory"?<MemoryPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="matching"?<MatchingPlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:selectedActivity.type==="sequence"?<SequencePlayer activity={selectedActivity} onFinish={finishStudentActivity} webcamPrefs={studentWebcamPrefs}/>:<>{selectedActivity.content&&<article style={{whiteSpace:"pre-wrap",padding:16,marginBottom:14,background:"#f8fafc",borderRadius:12,lineHeight:1.7}}><b>Ripasso</b><div style={{marginTop:10}}><RichTextView html={selectedActivity.contentHtml} text={selectedActivity.content}/></div></article>}{(selectedActivity.supportMaps?.length||selectedActivity.supportMap)&&<section style={{padding:14,marginBottom:14,border:"1px solid #dbeafe",borderRadius:12,background:"#f5f9ff",display:"grid",gap:10}}><b>🗺️ Mappe di supporto</b>{(selectedActivity.supportMaps?.length?selectedActivity.supportMaps:[selectedActivity.supportMap]).map((map,i)=><div key={map.id||i} style={{display:"grid",gap:6,padding:9,background:"#fff",borderRadius:9}}><b>{map.subject} · {map.name}</b>{(map.thumbnail||map.dataUrl)&&<a href={map.url||map.dataUrl||map.thumbnail} target="_blank" rel="noreferrer"><img src={map.thumbnail||map.dataUrl} alt={map.name} style={{maxWidth:"100%",maxHeight:260,objectFit:"contain"}}/></a>}<a href={map.url||map.thumbnail} target="_blank" rel="noreferrer" className="text-btn">Apri la mappa</a></div>)}</section>}<div className="play-top"><span className="tag">{t.quiz}</span><span>{qIndex+1} / {(selectedActivity.questions?.length||selectedActivity.pairs?.length||selectedActivity.items?.length||0)}</span></div><div className="progress"><span style={{width:`${(qIndex+1)/(selectedActivity.questions?.length||selectedActivity.pairs?.length||selectedActivity.items?.length||0)*100}%`}}/></div><div className="play-emoji">{selectedActivity.title.toLowerCase().includes("mesopotam")?"🏺":selectedActivity.title.toLowerCase().includes("egitt")?"🔺":selectedActivity.title.toLowerCase().includes("animal")?"🐠":"📘"}</div><div className="eyebrow">{t.question} {qIndex+1}</div><h2><RichTextView html={selectedActivity.questions[qIndex].qHtml} text={selectedActivity.questions[qIndex].q}/></h2><div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}><SpeakButton text={selectedActivity.questions[qIndex].q} translations={selectedActivity.questions[qIndex].speech} label="Ascolta domanda"/><SpeakButton options={selectedActivity.questions[qIndex].options||[]} label="Ascolta risposte"/>{selectedActivity.questions[qIndex].hint&&(!selectedActivity.examMode||selectedActivity.examHintsEnabled)&&<details key={`hint-${qIndex}`} style={{padding:"6px 11px",borderRadius:9,background:"#fffbeb",border:"1px solid #fcd34d",fontSize:13,color:"#92400e"}}><summary style={{cursor:"pointer",fontWeight:700}}>💡 Mostra aiuto</summary><div style={{marginTop:6,lineHeight:1.45}}>{selectedActivity.questions[qIndex].hint}</div></details>}{!answered&&<VoiceAnswerButton mode="options" options={selectedActivity.questions[qIndex].options||[]} langCode={audioLanguage} onSelectOption={idx=>{if(selectedActivity.questions[qIndex].kind==="multiple"){setSelectedMultiAnswers(prev=>prev.includes(idx)?prev:[...prev,idx]);}else{answer(idx);}}}/>}</div>{(()=>{
   const curQ=selectedActivity.questions[qIndex];
   const isMult=curQ.kind==="multiple";
   const baseOpts=curQ.options||[];
@@ -6115,25 +6115,73 @@ function resolveCorrectIndex(item){
   if(!Number.isFinite(idx))idx=0;
   return opts.length>0?Math.max(0,Math.min(opts.length-1,Math.trunc(idx))):Math.max(0,Math.trunc(idx));
 }
-function WordActivityPlayer({activity,onFinish}){
+function WordActivityPlayer({activity,onFinish,webcamPrefs={}}){
   const rows=activity.clues||[];
   const [values,setValues]=useState(()=>rows.map(()=>""));
   const [checked,setChecked]=useState(false);
   const [tries,setTries]=useState(0);
+  const [activeRow,setActiveRow]=useState(0);
+  const [faceScanIdx,setFaceScanIdx]=useState(-1);
+  const [faceSelected,setFaceSelected]=useState(null);
+  const [showChoices,setShowChoices]=useState(()=>Boolean(webcamPrefs?.autoOpen||webcamPrefs?.autoStart));
   const isCorrect=(item,value)=>acceptedAnswerValues(item.answerVariants,item.answer,activity.activityLanguage).some(answer=>normalizeAnswer(value)===normalizeAnswer(answer));
   const score=rows.filter((item,index)=>isCorrect(item,values[index])).length;
+  const allFilled=rows.length>0&&values.every(v=>String(v||"").trim());
+  const curRow=rows[activeRow]||rows[0];
+  const curAns=String(curRow?.answer||"");
+  const curChoices=useMemo(()=>{
+    if(!curAns)return [];
+    const pool=[...new Set(rows.map(r=>String(r?.answer||"").trim()).filter(w=>w&&normalizeAnswer(w)!==normalizeAnswer(curAns)))];
+    const picked=pool.slice(0,3);
+    const fallbacks=["ACQUA","VENTO","LUCE","TERRA"];
+    for(const f of fallbacks){
+      if(picked.length>=3)break;
+      if(normalizeAnswer(f)!==normalizeAnswer(curAns)&&!picked.some(x=>normalizeAnswer(x)===normalizeAnswer(f)))picked.push(f);
+    }
+    return [curAns,...picked.slice(0,3)].map((w,i)=>({w,k:((activeRow+1)*29+(i+1)*19+w.length*11)%89})).sort((a,b)=>a.k-b.k).map(x=>x.w);
+  },[curAns,rows,activeRow]);
+  const faceOpts=checked?[]:(allFilled?[...curChoices,"✅ Verifica tutte le parole"]:curChoices);
+  const finishWord=()=>onFinish(score,rows.length,tries,{correctCount:score,questionCount:rows.length,responses:rows.map((item,i)=>({question:item.clue||"",studentAnswer:values[i]||"",correctAnswer:String(item.answer||""),isCorrect:isCorrect(item,values[i]),explanation:""}))});
+  const pickWordOption=(w)=>{
+    const nextVals=values.map((v,i)=>i===activeRow?w:v);
+    setValues(nextVals);
+    const nextEmpty=nextVals.findIndex((v,i)=>i>activeRow&&!String(v||"").trim());
+    const anyEmpty=nextVals.findIndex(v=>!String(v||"").trim());
+    if(nextEmpty>=0)setActiveRow(nextEmpty);
+    else if(anyEmpty>=0)setActiveRow(anyEmpty);
+  };
   return <>
     <div className="play-top"><span className="tag">Completa parola</span><span>{rows.length} parole</span></div>
     <h2>Leggi il suggerimento e scrivi la parola.</h2>
-    <SpeakButton text={staticSpeech.word.it} translations={staticSpeech.word} label="Ascolta la consegna"/>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center",marginBottom:8}}>
+      <SpeakButton text={staticSpeech.word.it} translations={staticSpeech.word} label="Ascolta la consegna"/>
+      {!checked&&<button type="button" className="secondary" style={{fontSize:12,padding:"6px 10px"}} onClick={()=>setShowChoices(v=>!v)}>{showChoices?"Nascondi scelte facilitate":"👁️ Scelte facilitate (Webcam)"}</button>}
+    </div>
+    <FaceAnswerControl
+      {...webcamPrefs}
+      options={faceOpts}
+      disabled={checked}
+      confirmSelection
+      selectedIndex={faceSelected}
+      stepLabel={checked?"Completato":`Parola ${activeRow+1} di ${rows.length}`}
+      onHighlightOption={(i)=>{setFaceScanIdx(i);if(i>=0&&!showChoices)setShowChoices(true);}}
+      onSelectOption={(i)=>{setShowChoices(true);setFaceSelected(i);}}
+      onCancelOption={()=>setFaceSelected(null)}
+      onConfirmOption={(i)=>{setFaceSelected(null);if(allFilled&&i===curChoices.length){setTries(v=>v+1);setChecked(true);}else if(curChoices[i]){pickWordOption(curChoices[i]);}}}
+      onNext={checked?finishWord:undefined}
+    />
     {rows.map((item,index)=>{
       const ansStr=String(item.answer||"");
+      const isAct=!checked&&index===activeRow;
       return (
-      <div className="question-editor" key={index}>
+      <div className="question-editor" key={index} onClick={()=>!checked&&setActiveRow(index)} style={isAct&&showChoices?{border:"2px solid #7c3aed",background:"#faf5ff"}:undefined}>
         <b dir="auto">{index+1}. {item.clue}</b>
         <SpeakButton text={item.clue} translations={item.speech} label="Ascolta l'indizio"/>
         <small>{ansStr.split("").map((character,i)=>i%2===0?"_":character).join(" ")} · {ansStr.length} lettere</small>
-        <input disabled={checked} value={values[index]} onChange={event=>setValues(current=>current.map((value,i)=>i===index?event.target.value:value))} placeholder="Scrivi la parola" aria-label={`Risposta ${index+1}`}/>
+        {isAct&&showChoices&&<div style={{display:"flex",gap:7,flexWrap:"wrap",margin:"6px 0"}}>
+          {curChoices.map((w,ci)=><button key={ci} type="button" className="secondary" onClick={(e)=>{e.stopPropagation();pickWordOption(w);}} style={faceScanIdx===ci?{border:"3px solid #7c3aed",background:"#f3e8ff",fontWeight:800}:{fontWeight:700}}>{faceScanIdx===ci?"👁️ ":""}{w}</button>)}
+        </div>}
+        <input disabled={checked} value={values[index]} onFocus={()=>setActiveRow(index)} onChange={event=>setValues(current=>current.map((value,i)=>i===index?event.target.value:value))} placeholder="Scrivi la parola" aria-label={`Risposta ${index+1}`}/>
         {checked&&<div style={{marginTop:8,whiteSpace:"pre-line",overflowWrap:"anywhere",wordBreak:"break-word"}}>
           <small>{isCorrect(item,values[index])?"Corretto!":"Risposta corretta:"} {activityLanguageLines(item.answerVariants,item.answer,activity.activityLanguage)}</small>
           <SpeakButton text={ansStr} translations={item.answerVariants} label="Ascolta la soluzione"/>
@@ -6143,7 +6191,7 @@ function WordActivityPlayer({activity,onFinish}){
     })}
     {!checked
       ? <button className="primary wide" disabled={values.some(value=>!value.trim())} onClick={()=>{setTries(value=>value+1);setChecked(true);}}>Verifica parole</button>
-      : <><div className="notice">Parole corrette: {score} su {rows.length}</div><button className="primary wide" onClick={()=>onFinish(score,rows.length,tries,{correctCount:score,questionCount:rows.length,responses:rows.map((item,i)=>({question:item.clue||"",studentAnswer:values[i]||"",correctAnswer:String(item.answer||""),isCorrect:isCorrect(item,values[i]),explanation:""}))})}>Termina attività</button></>}
+      : <><div className="notice">Parole corrette: {score} su {rows.length}</div><button className="primary wide" onClick={finishWord}>Termina attività</button></>}
   </>;
 }
 function buildCrosswordLayout(clues=[]){
@@ -6231,7 +6279,7 @@ function buildCrosswordLayout(clues=[]){
   return {rows,cols,grid,words,across:words.filter(w=>w.dir==="across"),down:words.filter(w=>w.dir==="down")};
 }
 
-function CrosswordActivityPlayer({activity,onFinish}){
+function CrosswordActivityPlayer({activity,onFinish,webcamPrefs={}}){
   const layout=useMemo(()=>buildCrosswordLayout(activity.clues||[]),[activity.clues]);
   const [inputs,setInputs]=useState({});
   const [activeCell,setActiveCell]=useState(()=>{const first=layout.words[0];return first?{r:first.row,c:first.col}:null;});
@@ -6240,6 +6288,9 @@ function CrosswordActivityPlayer({activity,onFinish}){
   const [tries,setTries]=useState(0);
   const [hintsUsed,setHintsUsed]=useState(0);
   const cellRefs=useRef({});
+  const [faceScanIdx,setFaceScanIdx]=useState(-1);
+  const [faceSelected,setFaceSelected]=useState(null);
+  const [showFaceWords,setShowFaceWords]=useState(()=>Boolean(webcamPrefs?.autoOpen||webcamPrefs?.autoStart));
 
   const wordCovers=(w,r,c)=>w.dir==="across"?(w.row===r&&c>=w.col&&c<w.col+w.answer.length):(w.col===c&&r>=w.row&&r<w.row+w.answer.length);
   const activeWord=useMemo(()=>{
@@ -6300,8 +6351,58 @@ function CrosswordActivityPlayer({activity,onFinish}){
   };
   const correctWords=layout.words.filter(isWordCorrect).length;
 
+  const fillActiveWord=(wordStr)=>{
+    if(checked||!activeWord)return;
+    const clean=String(wordStr||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z]/g,"").toUpperCase();
+    const patch={};
+    for(let i=0;i<activeWord.answer.length;i++){
+      const r=activeWord.row+(activeWord.dir==="down"?i:0),c=activeWord.col+(activeWord.dir==="across"?i:0);
+      patch[`${r},${c}`]=clean[i]||"";
+    }
+    setInputs(prev=>({...prev,...patch}));
+    const curPos=layout.words.findIndex(w=>w.idx===activeWord.idx);
+    const nextW=layout.words[(curPos+1)%Math.max(1,layout.words.length)];
+    if(nextW&&layout.words.length>1)selectWord(nextW);
+  };
+  const cwWordChoices=useMemo(()=>{
+    if(!activeWord)return [];
+    const ans=activeWord.answer;
+    const pool=[...new Set(layout.words.map(w=>w.answer).filter(w=>w&&w!==ans))];
+    const picked=pool.slice(0,3);
+    const fallbacks=["PAROLA","SCUOLA","LIBRO","TEMPO","MONDO"];
+    for(const f of fallbacks){
+      if(picked.length>=3)break;
+      if(f!==ans&&!picked.includes(f))picked.push(f);
+    }
+    return [ans,...picked.slice(0,3)].map((w,i)=>({w,k:((activeWord.num||1)*37+(i+1)*13+w.length*7)%83})).sort((a,b)=>a.k-b.k).map(x=>x.w);
+  },[activeWord,layout.words]);
+  const cwFaceOpts=checked?[]:[...cwWordChoices,"💡 Rivela lettera","➡ Prossima parola","✅ Verifica cruciverba"];
+
   return <div style={{display:"grid",gap:16}}>
     <div className="play-top"><span className="tag">Cruciverba · Settimana Enigmistica</span><span>{layout.words.length} definizioni</span></div>
+    <FaceAnswerControl
+      {...webcamPrefs}
+      options={cwFaceOpts}
+      disabled={checked}
+      confirmSelection
+      selectedIndex={faceSelected}
+      stepLabel={checked?"Cruciverba completato":(activeWord?`${activeWord.num} ${activeWord.dir==="across"?"Orizz.":"Vert."} (${activeWord.answer.length} let.)`:"Cruciverba")}
+      onHighlightOption={(i)=>{setFaceScanIdx(i);if(i>=0&&!showFaceWords)setShowFaceWords(true);}}
+      onSelectOption={(i)=>{setShowFaceWords(true);setFaceSelected(i);}}
+      onCancelOption={()=>setFaceSelected(null)}
+      onConfirmOption={(i)=>{
+        setFaceSelected(null);
+        if(i<cwWordChoices.length){fillActiveWord(cwWordChoices[i]);}
+        else if(i===cwWordChoices.length){revealOneLetter();}
+        else if(i===cwWordChoices.length+1){const p=layout.words.findIndex(w=>w.idx===activeWord?.idx);const nw=layout.words[(p+1)%Math.max(1,layout.words.length)];if(nw)selectWord(nw);}
+        else{setTries(v=>v+1);setChecked(true);}
+      }}
+      onNext={checked?()=>onFinish(correctWords,layout.words.length,tries):undefined}
+    />
+    {!checked&&showFaceWords&&activeWord&&<div style={{display:"flex",gap:7,flexWrap:"wrap",alignItems:"center",padding:"10px 12px",borderRadius:10,background:"#faf5ff",border:"1.5px solid #c4b5fd"}}>
+      <small style={{fontWeight:800,color:"#6b21a8"}}>👁️ Scelte rapide per {activeWord.num} {activeWord.dir==="across"?"Orizzontale":"Verticale"}:</small>
+      {cwWordChoices.map((w,ci)=><button key={ci} type="button" className="secondary" onClick={()=>fillActiveWord(w)} style={faceScanIdx===ci?{border:"3px solid #7c3aed",background:"#f3e8ff",fontWeight:800}:{fontWeight:700}}>{faceScanIdx===ci?"👁️ ":""}{w}</button>)}
+    </div>}
     <h2>Completa il cartellone del cruciverba</h2>
     <SpeakButton text={staticSpeech.crossword.it} translations={staticSpeech.crossword} label="Ascolta la consegna"/>
     {activeWord&&<div style={{padding:"12px 14px",borderRadius:12,background:"#eff6ff",border:"1px solid #bfdbfe",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
@@ -6348,23 +6449,209 @@ function CrosswordActivityPlayer({activity,onFinish}){
   </div>;
 }
 
-function ScienceSimulationPlayer({activity,onFinish,isStudent}){
+function injectFaceBridgeHtml(rawHtml){
+  const src=String(rawHtml||"");
+  if(!src.trim())return src;
+  const bridge=`<script>(function(){
+    if(window.__ipFaceBridgeLoaded)return;
+    window.__ipFaceBridgeLoaded=true;
+    var items=[], hlEl=null, scanTimer=null;
+    var SEL='button,[role="button"],a[href],input[type="button"],input[type="submit"],input[type="radio"],input[type="checkbox"],select,summary,[data-face-opt],[onclick]';
+    function isVis(el){
+      if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return false;
+      var st=window.getComputedStyle(el);
+      if(!st||st.display==='none'||st.visibility==='hidden'||Number(st.opacity)===0)return false;
+      var r=el.getBoundingClientRect();
+      return r.width>=8&&r.height>=8;
+    }
+    function labelOf(el,idx){
+      var txt=el.getAttribute('aria-label')||el.getAttribute('data-face-label')||el.innerText||el.textContent||el.value||el.title||el.getAttribute('placeholder')||'';
+      txt=String(txt).replace(/\s+/g,' ').trim();
+      if(el.tagName==='SELECT'){
+        var cur=el.options&&el.options[el.selectedIndex]?el.options[el.selectedIndex].text:'';
+        txt=(txt?txt.slice(0,18)+': ':'')+String(cur||'Scelta');
+      }
+      if(!txt)txt='Pulsante '+(idx+1);
+      return txt.length>42?txt.slice(0,41)+'…':txt;
+    }
+    function clearHl(){
+      if(hlEl){
+        hlEl.style.outline=hlEl.dataset.ipPrevOutline||'';
+        hlEl.style.outlineOffset=hlEl.dataset.ipPrevOffset||'';
+        hlEl.style.boxShadow=hlEl.dataset.ipPrevShadow||'';
+        hlEl=null;
+      }
+    }
+    function scan(){
+      var all=Array.prototype.slice.call(document.querySelectorAll(SEL));
+      var filtered=[];
+      for(var i=0;i<all.length;i++){
+        var el=all[i];
+        if(!isVis(el))continue;
+        var hasInner=false;
+        for(var j=0;j<all.length;j++){
+          if(i!==j&&el.contains(all[j])&&isVis(all[j])){hasInner=true;break;}
+        }
+        if(hasInner&&el.tagName!=='BUTTON'&&el.tagName!=='A')continue;
+        filtered.push(el);
+        if(filtered.length>=32)break;
+      }
+      items=filtered;
+      var seen={};
+      var labels=items.map(function(el,idx){
+        var base=labelOf(el,idx);
+        seen[base]=(seen[base]||0)+1;
+        return seen[base]>1?(base+' ('+seen[base]+')'):base;
+      });
+      try{window.parent.postMessage({type:'ip-face-options',options:labels},'*');}catch(e){}
+    }
+    function scheduleScan(){
+      if(scanTimer)clearTimeout(scanTimer);
+      scanTimer=setTimeout(scan,160);
+    }
+    window.addEventListener('message',function(ev){
+      var d=ev&&ev.data;
+      if(!d||typeof d!=='object')return;
+      if(d.type==='ip-face-scan'){scan();}
+      else if(d.type==='ip-face-highlight'){
+        clearHl();
+        var el=items[d.index];
+        if(el&&el.isConnected){
+          el.dataset.ipPrevOutline=el.style.outline||'';
+          el.dataset.ipPrevOffset=el.style.outlineOffset||'';
+          el.dataset.ipPrevShadow=el.style.boxShadow||'';
+          el.style.outline='4px solid #7c3aed';
+          el.style.outlineOffset='2px';
+          el.style.boxShadow='0 0 0 6px rgba(124,58,237,0.32)';
+          try{el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});}catch(e){}
+          hlEl=el;
+        }
+      }else if(d.type==='ip-face-click'){
+        var target=items[d.index];
+        if(target&&target.isConnected){
+          try{
+            target.focus();
+            if(target.tagName==='SELECT'&&target.options&&target.options.length){
+              target.selectedIndex=(target.selectedIndex+1)%target.options.length;
+              target.dispatchEvent(new Event('input',{bubbles:true}));
+              target.dispatchEvent(new Event('change',{bubbles:true}));
+            }else{
+              target.click();
+            }
+          }catch(e){}
+          setTimeout(scan,150);
+          setTimeout(scan,480);
+        }
+      }
+    });
+    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){scan();setTimeout(scan,400);});}
+    else{scan();setTimeout(scan,400);}
+    try{
+      var obs=new MutationObserver(scheduleScan);
+      obs.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','disabled','hidden','aria-disabled']});
+    }catch(e){}
+    document.addEventListener('click',scheduleScan,true);
+    document.addEventListener('change',scheduleScan,true);
+  })();<\/script>`;
+  if(/<\/body>/i.test(src))return src.replace(/<\/body>/i,bridge+'</body>');
+  if(/<\/html>/i.test(src))return src.replace(/<\/html>/i,bridge+'</html>');
+  return src+bridge;
+}
+
+function ScienceSimulationPlayer({activity,onFinish,isStudent,webcamPrefs={},langCode="it"}){
   const [expanded,setExpanded]=useState(false);
+  const [iframeOptions,setIframeOptions]=useState([]);
+  const [faceSelected,setFaceSelected]=useState(null);
+  const iframeRef=useRef(null);
+  const isExternalLink=Boolean(activity.externalAppUrl);
+  const bridgedHtml=useMemo(()=>injectFaceBridgeHtml(activity.simulationHtml||""),[activity.simulationHtml]);
+
+  const requestIframeScan=()=>{
+    try{iframeRef.current?.contentWindow?.postMessage({type:"ip-face-scan"},"*");}catch{}
+  };
+
+  useEffect(()=>{
+    setIframeOptions([]);
+    setFaceSelected(null);
+    const onMsg=(e)=>{
+      if(e.source!==iframeRef.current?.contentWindow)return;
+      if(e.data?.type==="ip-face-options"&&Array.isArray(e.data.options)){
+        setIframeOptions(e.data.options);
+      }
+    };
+    window.addEventListener("message",onMsg);
+    return()=>window.removeEventListener("message",onMsg);
+  },[activity?.id,bridgedHtml]);
+
+  const faceOptions=useMemo(()=>{
+    const base=[...iframeOptions];
+    if(isStudent)base.push("✅ Ho completato l'esperimento");
+    return base;
+  },[iframeOptions,isStudent]);
+
+  const handleFaceHighlight=(idx)=>{
+    try{
+      const targetIdx=idx>=0&&idx<iframeOptions.length?idx:-1;
+      iframeRef.current?.contentWindow?.postMessage({type:"ip-face-highlight",index:targetIdx},"*");
+    }catch{}
+  };
+
+  const handleFaceTrigger=(idx)=>{
+    setFaceSelected(null);
+    if(isStudent&&idx===iframeOptions.length){
+      onFinish(1,1,1,{completedContent:true,simulation:true});
+      return;
+    }
+    if(idx>=0&&idx<iframeOptions.length){
+      try{iframeRef.current?.contentWindow?.postMessage({type:"ip-face-click",index:idx},"*");}catch{}
+    }
+  };
+
   const openInTab=()=>{
+    if(isExternalLink){
+      window.open(activity.externalAppUrl,"_blank","noopener,noreferrer");
+      return;
+    }
     const w=window.open("","_blank");
     if(!w)return alert("Consenti i popup per aprire la simulazione in una nuova scheda.");
     w.document.write(activity.simulationHtml||"");
     w.document.close();
   };
+
   return <div style={{display:"grid",gap:12}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-      <div><span className="tag">SIMULAZIONE · {activity.subject||"SCIENZE"}</span><h2 style={{margin:"6px 0 0"}}>{activity.title}</h2></div>
+      <div><span className="tag">{activity.generator==="google-ai-studio"||activity.generator==="google-ai-studio-link"?"GOOGLE AI STUDIO":"SIMULAZIONE"} · {activity.subject||"SCIENZE"}</span><h2 style={{margin:"6px 0 0"}}>{activity.title}</h2></div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        <button type="button" className="secondary" onClick={requestIframeScan} title="Aggiorna elenco pulsanti per controllo facciale">🔄 Aggiorna pulsanti</button>
         <button type="button" className="secondary" onClick={()=>setExpanded(v=>!v)}>{expanded?"Riduci":"⛶ Espandi"}</button>
         <button type="button" className="secondary" onClick={openInTab}>↗ Nuova scheda</button>
       </div>
     </div>
-    <iframe title={activity.title||"Simulazione"} sandbox="allow-scripts allow-modals" srcDoc={activity.simulationHtml||""} style={{width:"100%",height:expanded?"82vh":"640px",border:"1px solid #cbd5e1",borderRadius:14,background:"#fff"}}/>
+    <FaceAnswerControl
+      {...webcamPrefs}
+      options={faceOptions}
+      disabled={!faceOptions.length}
+      confirmSelection
+      selectedIndex={faceSelected}
+      stepLabel={iframeOptions.length?`${iframeOptions.length} controlli rilevati nell'app`:"Attesa controlli app"}
+      langCode={langCode}
+      onHighlightOption={handleFaceHighlight}
+      onSelectOption={(i)=>setFaceSelected(i)}
+      onCancelOption={()=>setFaceSelected(null)}
+      onConfirmOption={handleFaceTrigger}
+    />
+    {isExternalLink&&<div style={{padding:"8px 12px",borderRadius:10,background:"#eff6ff",border:"1px solid #bfdbfe",fontSize:12,color:"#1e3a8a"}}>
+      ℹ️ Nota: questa app è collegata tramite <b>link esterno</b>. Il controllo facciale pilota il pulsante di avvio qui sotto; per comandare tutti i pulsanti interni con la webcam, importa l'app come file/codice <b>HTML5</b>.
+    </div>}
+    <iframe
+      ref={iframeRef}
+      onLoad={()=>{window.setTimeout(requestIframeScan,250);window.setTimeout(requestIframeScan,900);}}
+      title={activity.title||"Simulazione"}
+      sandbox="allow-scripts allow-modals allow-forms allow-popups"
+      allow="camera; microphone; fullscreen"
+      srcDoc={bridgedHtml}
+      style={{width:"100%",height:expanded?"84dvh":"clamp(460px, 74dvh, 720px)",border:"1px solid #cbd5e1",borderRadius:14,background:"#fff"}}
+    />
     {isStudent&&<button type="button" className="primary wide" onClick={()=>onFinish(1,1,1,{completedContent:true,simulation:true})}>Ho completato l'esperimento</button>}
   </div>;
 }
@@ -8489,7 +8776,7 @@ function LiveLessonPresenter({activity,onSaveLive,langCode="it"}){
   </div>;
 }
 
-function CadutaLiberaPlayer({activity,onFinish,onSaveLive}){
+function CadutaLiberaPlayer({activity,onFinish,onSaveLive,webcamPrefs={}}){
   const clues=activity.clues||[];
   const [idx,setIdx]=useState(0);
   const [lives,setLives]=useState(3);
@@ -8499,23 +8786,39 @@ function CadutaLiberaPlayer({activity,onFinish,onSaveLive}){
   const [status,setStatus]=useState("playing");
   const [msg,setMsg]=useState("");
   const [records,setRecords]=useState([]);
+  const [faceScanIdx,setFaceScanIdx]=useState(-1);
+  const [faceSelected,setFaceSelected]=useState(null);
+  const [showChoices,setShowChoices]=useState(()=>Boolean(webcamPrefs?.autoOpen||webcamPrefs?.autoStart));
   const cur=clues[idx];
   const ansStr=String(cur?.answer||"");
   const mask=(w="")=>String(w||"").split("").map((ch,i)=>(i===0||i===String(w||"").length-1||i%3===0)?ch:"_").join(" ");
-  const check=()=>{
-    if(!cur||!input.trim()||status!=="playing")return;
+  const faceChoices=useMemo(()=>{
+    if(!ansStr)return [];
+    const pool=[...new Set(clues.map(c=>String(c?.answer||"").trim()).filter(w=>w&&normalizeAnswer(w)!==normalizeAnswer(ansStr)))];
+    const picked=pool.slice(0,3);
+    const fallbacks=["SOLE","MARE","VENTO","TERRA","FUOCO","STELLA"];
+    for(const f of fallbacks){
+      if(picked.length>=3)break;
+      if(normalizeAnswer(f)!==normalizeAnswer(ansStr)&&!picked.some(x=>normalizeAnswer(x)===normalizeAnswer(f)))picked.push(f);
+    }
+    const all=[ansStr,...picked.slice(0,3)];
+    return all.map((w,i)=>({w,k:((idx+1)*31+(i+1)*17+w.length*13)%97})).sort((a,b)=>a.k-b.k).map(x=>x.w);
+  },[ansStr,clues,idx]);
+  const check=(overrideVal)=>{
+    const val=String(overrideVal!==undefined?overrideVal:input).trim();
+    if(!cur||!val||status!=="playing")return;
     setTries(n=>n+1);
-    const ok=acceptedAnswerValues(cur.answerVariants,cur.answer,activity.activityLanguage).some(ans=>normalizeAnswer(input)===normalizeAnswer(ans));
+    const ok=acceptedAnswerValues(cur.answerVariants,cur.answer,activity.activityLanguage).some(ans=>normalizeAnswer(val)===normalizeAnswer(ans));
     if(ok){
       setScore(s=>s+1);
-      setRecords(r=>[...r,{question:cur.clue||"",studentAnswer:input.trim(),correctAnswer:ansStr,isCorrect:true,explanation:cur.hint||""}]);
+      setRecords(r=>[...r,{question:cur.clue||"",studentAnswer:val,correctAnswer:ansStr,isCorrect:true,explanation:cur.hint||""}]);
       setMsg(`Esatto! La parola è ${ansStr}.`);
       setStatus(idx>=clues.length-1?"won":"ok");
     }else{
       const nextLives=lives-1;
       setLives(nextLives);
       if(nextLives<=0){
-        setRecords(r=>[...r,{question:cur.clue||"",studentAnswer:input.trim(),correctAnswer:ansStr,isCorrect:false,explanation:cur.hint||""}]);
+        setRecords(r=>[...r,{question:cur.clue||"",studentAnswer:val,correctAnswer:ansStr,isCorrect:false,explanation:cur.hint||""}]);
         setMsg(`Sei caduto nella botola! La risposta era: ${ansStr}.`);
         setStatus("lost");
       }else{
@@ -8523,13 +8826,15 @@ function CadutaLiberaPlayer({activity,onFinish,onSaveLive}){
       }
     }
   };
-  const next=()=>{setIdx(i=>i+1);setInput("");setMsg("");setStatus("playing");};
+  const next=()=>{setIdx(i=>i+1);setInput("");setMsg("");setStatus("playing");setFaceSelected(null);};
   const skipCurrent=()=>{
     if(!cur||status!=="playing")return;
+    setFaceSelected(null);
     setRecords(r=>[...r,{question:cur.clue||"",studentAnswer:input.trim()||"(saltata)",correctAnswer:ansStr,isCorrect:false,explanation:cur.hint||""}]);
     if(idx<clues.length-1){next();}
     else{setMsg(`Hai concluso le domande! La risposta era: ${ansStr}.`);setStatus("won");}
   };
+  const faceOpts=status==="playing"?[...faceChoices,"⏭ Passa alla prossima"]:[];
   if(!cur)return <div className="notice">Nessuna domanda disponibile.</div>;
   return <div style={{display:"grid",gap:16,background:"linear-gradient(160deg,#1e1b4b,#312e81)",color:"#fff",padding:20,borderRadius:18}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
@@ -8541,16 +8846,36 @@ function CadutaLiberaPlayer({activity,onFinish,onSaveLive}){
     </div>
     <GameTimerBar defaultSeconds={30} resetKey={idx}/>
     <LiveGameHostBar gameType="caduta_libera" title={activity.title} questionText={`${cur.clue} (${mask(ansStr)})`} inputMode="text" roundId={idx+1} totalRounds={clues.length} correctAnswer={ansStr} status={status==="won"||status==="lost"?"done":"open"} battleItems={buildBattleItemsForActivity(activity)} onSaveLive={onSaveLive} isRevealed={status!=="playing"} canNext={status==="ok"} onReveal={(resps=[])=>{const wins=(resps||[]).filter(r=>r.isCorrect===true);if(wins.length){setScore(s=>s+1);setMsg(`✅ Esatto! ${ansStr} (${wins.map(w=>w.playerName).join(", ")})`);}else{setMsg(`✨ Risposta esatta: ${ansStr}${(resps||[]).length?` (${resps.map(r=>`${r.playerName}: ${r.answer}`).join(", ")})`:" (Tempo scaduto)"}`);}setStatus(idx>=clues.length-1?"won":"ok");}} onNext={next}/>
+    <FaceAnswerControl
+      {...webcamPrefs}
+      dark
+      options={faceOpts}
+      disabled={status!=="playing"}
+      confirmSelection
+      selectedIndex={faceSelected}
+      stepLabel={`Domanda ${idx+1}/${clues.length}`}
+      onHighlightOption={(i)=>{setFaceScanIdx(i);if(i>=0&&!showChoices)setShowChoices(true);}}
+      onSelectOption={(i)=>{setShowChoices(true);setFaceSelected(i);}}
+      onCancelOption={()=>setFaceSelected(null)}
+      onConfirmOption={(i)=>{setFaceSelected(null);if(i===faceChoices.length){skipCurrent();}else if(faceChoices[i]){setInput(faceChoices[i]);check(faceChoices[i]);}}}
+      onNext={status==="ok"?next:(status==="won"||status==="lost")?()=>onFinish(score,clues.length,tries,{correctCount:score,questionCount:clues.length,responses:records}):undefined}
+    />
     <div style={{padding:18,borderRadius:14,background:"#0f172a",border:"2px solid #818cf8",textAlign:"center",display:"grid",gap:12}}>
       <div style={{fontSize:18,fontWeight:700}}>{cur.clue}</div>
       <div style={{fontSize:28,fontWeight:900,letterSpacing:".22em",color:"#fbbf24",fontFamily:"monospace"}}>{mask(ansStr)}</div>
       <small style={{color:"#94a3b8"}}>{ansStr.length} lettere{cur.hint&&(!activity.examMode||activity.examHintsEnabled)?` · Aiuto: ${cur.hint}`:""}</small>
-      <div><SpeakButton dual text={cur.clue} translations={cur.speech} label="Ascolta domanda"/></div>
+      <div style={{display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}>
+        <SpeakButton dual text={cur.clue} translations={cur.speech} label="Ascolta domanda"/>
+        {status==="playing"&&<button type="button" onClick={()=>setShowChoices(v=>!v)} style={{padding:"7px 12px",borderRadius:9,border:"1px solid #818cf8",background:showChoices?"#4f46e5":"transparent",color:"#fff",fontWeight:700,fontSize:12,cursor:"pointer"}}>{showChoices?"Nascondi scelte facilitate":"👁️ Scelte facilitate (Webcam)"}</button>}
+      </div>
     </div>
+    {status==="playing"&&showChoices&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:8}}>
+      {faceChoices.map((w,ci)=><button key={`${idx}-${ci}`} type="button" onClick={()=>{setInput(w);check(w);}} style={{padding:"12px 14px",borderRadius:11,border:faceScanIdx===ci?"3px solid #fde047":faceSelected===ci?"3px solid #a855f7":"1.5px solid #818cf8",background:faceScanIdx===ci?"#5b21b6":"#1e293b",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer",boxShadow:faceScanIdx===ci?"0 0 0 4px rgba(168,85,247,.35)":undefined}}>{faceScanIdx===ci?"👁️ ":""}{w}</button>)}
+    </div>}
     {status==="playing"&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
       <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&check()} placeholder="Scrivi la parola completa…" style={{flex:1,padding:12,borderRadius:10,border:"2px solid #818cf8",fontSize:16,fontWeight:700,textTransform:"uppercase"}}/>
-      <button type="button" onClick={check} style={{padding:"12px 18px",borderRadius:10,border:0,background:"#fbbf24",color:"#0f172a",fontWeight:900,cursor:"pointer"}}>Conferma</button>
-      <button type="button" onClick={skipCurrent} style={{padding:"12px 14px",borderRadius:10,border:"1.5px solid #94a3b8",background:"transparent",color:"#e2e8f0",fontWeight:800,cursor:"pointer"}}>{idx<clues.length-1?"Passa alla prossima →":"Termina"}</button>
+      <button type="button" onClick={()=>check()} style={{padding:"12px 18px",borderRadius:10,border:0,background:"#fbbf24",color:"#0f172a",fontWeight:900,cursor:"pointer"}}>Conferma</button>
+      <button type="button" onClick={skipCurrent} style={{padding:"12px 14px",borderRadius:10,border:faceScanIdx===faceChoices.length?"3px solid #fde047":"1.5px solid #94a3b8",background:"transparent",color:"#e2e8f0",fontWeight:800,cursor:"pointer"}}>{idx<clues.length-1?"Passa alla prossima →":"Termina"}</button>
     </div>}
     {msg&&<div style={{padding:14,borderRadius:12,background:status==="lost"?"#450a0a":status==="ok"||status==="won"?"#052e16":"#1e293b",fontWeight:700}}>{msg}</div>}
     {status==="ok"&&<button type="button" onClick={next} style={{padding:13,borderRadius:10,border:0,background:"#22c55e",color:"#052e16",fontWeight:900,cursor:"pointer"}}>Prossima domanda →</button>}
@@ -8974,7 +9299,7 @@ function extractMathSteps(item){
 
 const MATH_KEYPAD_SYMBOLS=["²","³","^","√()","π","±","≤","≥","≠","/","·","=","(",")","x","y","Ω","°"];
 
-function MathActivityPlayer({activity,onFinish}){
+function MathActivityPlayer({activity,onFinish,webcamPrefs={}}){
   const rows=useMemo(()=>(activity.questions||[]).map((q)=>({...q,itemKind:q.itemKind==="problem"?"problem":"exercise",steps:extractMathSteps(q)})),[activity]);
   const lockedExam=Boolean(activity.examMode);
   const defaultMode=lockedExam?"exam":(activity.mathDeliveryMode==="exam"?"exam":"guided");
@@ -8993,6 +9318,9 @@ function MathActivityPlayer({activity,onFinish}){
   const [checkedAll,setCheckedAll]=useState(false);
   const [tries,setTries]=useState(0);
   const [lastFocusedField,setLastFocusedField]=useState({idx:0,field:"work"});
+  const [faceScanIdx,setFaceScanIdx]=useState(-1);
+  const [faceSelected,setFaceSelected]=useState(null);
+  const [showFaceChoices,setShowFaceChoices]=useState(()=>Boolean(webcamPrefs?.autoOpen||webcamPrefs?.autoStart));
 
   useEffect(()=>{
     setMode(lockedExam?"exam":(activity.mathDeliveryMode==="exam"?"exam":"guided"));
@@ -9195,11 +9523,12 @@ function MathActivityPlayer({activity,onFinish}){
     setRevealedSteps(curr=>curr.map((v,i)=>i===idx?Math.min(maxS,v+1):v));
   };
 
-  const verifySingleItem=(idx)=>{
+  const verifySingleItem=(idx,overrideVal)=>{
     const item=rows[idx];
     if(!item)return;
+    const rawVal=overrideVal!==undefined?overrideVal:values[idx];
     setTries(t=>t+1);
-    const ok=isMathCorrect(values[idx],item);
+    const ok=isMathCorrect(rawVal,item);
     setItemStatus(curr=>curr.map((st,i)=>i===idx?(ok?"ok":"err"):st));
     if(ok){
       setTutorNotes(curr=>curr.map((n,i)=>i===idx?{tone:"ok",title:"✅ Esercizio risolto correttamente!",message:`Risultato confermato: ${String(item.answerText??item.answer)}. ${item.explanation||""}`,nextStep:""}:n));
@@ -9242,6 +9571,39 @@ function MathActivityPlayer({activity,onFinish}){
   const cur=rows[activeIdx]||rows[0];
   const curTutor=tutorNotes[activeIdx];
   const curRev=revealedSteps[activeIdx]||0;
+  const mathFaceChoices=(()=>{
+    if(!cur)return [];
+    const ansRaw=String(cur.answerText??cur.answer??"").trim();
+    if(!ansRaw)return [];
+    const n=parseMathNum(ansRaw);
+    const dist=[];
+    if(Number.isFinite(n)){
+      const unitMatch=ansRaw.match(/([a-zA-Z°%Ω/²³^0-9]+)$/);
+      const suffix=unitMatch&&!/^\d+$/.test(unitMatch[1])&&ansRaw.includes(" ")?(" "+unitMatch[1]):"";
+      const fmtN=(v)=>String(Number.isInteger(n)?Math.round(v):Number(v.toFixed(2))).replace(".",",")+suffix;
+      const deltas=n===0?[1,2,-1,3]:Math.abs(n)<=5?[1,-1,2,3]:[Math.max(1,Math.round(Math.abs(n)*0.25)),-Math.max(1,Math.round(Math.abs(n)*0.2)),Math.max(2,Math.round(Math.abs(n)*0.5)),-Math.max(1,Math.round(Math.abs(n)*0.4))];
+      for(const d of deltas){
+        if(dist.length>=3)break;
+        const cand=fmtN(n+d);
+        if(normExpr(cand)!==normExpr(ansRaw)&&!dist.some(x=>normExpr(x)===normExpr(cand)))dist.push(cand);
+      }
+    }
+    if(dist.length<3){
+      for(const r of rows){
+        if(dist.length>=3)break;
+        const other=String(r.answerText??r.answer??"").trim();
+        if(other&&normExpr(other)!==normExpr(ansRaw)&&!dist.some(x=>normExpr(x)===normExpr(other)))dist.push(other);
+      }
+    }
+    const fallbacks=["0","1","10","−1"];
+    for(const f of fallbacks){
+      if(dist.length>=3)break;
+      if(normExpr(f)!==normExpr(ansRaw)&&!dist.some(x=>normExpr(x)===normExpr(f)))dist.push(f);
+    }
+    return [ansRaw,...dist.slice(0,3)].map((w,i)=>({w,k:((activeIdx+1)*41+(i+1)*19+w.length*7)%97})).sort((a,b)=>a.k-b.k).map(x=>x.w);
+  })();
+  const mathSolvedCurrent=mode==="guided"?itemStatus[activeIdx]==="ok":checkedAll;
+  const mathFaceOpts=mathSolvedCurrent?[]:[...mathFaceChoices,...(mode==="guided"&&tutorOn&&cur?.steps?.length&&curRev<cur.steps.length?["💡 Mostra passaggio"]:[])];
 
   return <div style={{display:"grid",gap:14}}>
     <div className="play-top" style={{flexWrap:"wrap",gap:8}}>
@@ -9255,6 +9617,37 @@ function MathActivityPlayer({activity,onFinish}){
       </span>
     </div>
 
+    <FaceAnswerControl
+      {...webcamPrefs}
+      options={mathFaceOpts}
+      disabled={mathSolvedCurrent}
+      confirmSelection
+      selectedIndex={faceSelected}
+      stepLabel={`Esercizio ${activeIdx+1}/${rows.length}`}
+      onHighlightOption={(i)=>{setFaceScanIdx(i);if(i>=0&&!showFaceChoices)setShowFaceChoices(true);}}
+      onSelectOption={(i)=>{setShowFaceChoices(true);setFaceSelected(i);}}
+      onCancelOption={()=>setFaceSelected(null)}
+      onConfirmOption={(i)=>{
+        setFaceSelected(null);
+        if(i===mathFaceChoices.length){revealNextStep(activeIdx);return;}
+        const picked=mathFaceChoices[i];
+        if(picked!==undefined){
+          setValues(curr=>curr.map((v,idx2)=>idx2===activeIdx?picked:v));
+          if(mode==="guided"){verifySingleItem(activeIdx,picked);}
+          else if(activeIdx<rows.length-1){setActiveIdx(a=>a+1);}
+        }
+      }}
+      onNext={mathSolvedCurrent?(activeIdx<rows.length-1?()=>{setActiveIdx(a=>a+1);setFaceSelected(null);}:concludeMath):undefined}
+    />
+    {!mathSolvedCurrent&&showFaceChoices&&mathFaceChoices.length>0&&<div style={{display:"grid",gap:8,padding:"10px 12px",borderRadius:12,background:"#faf5ff",border:"1.5px solid #c4b5fd"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+        <b style={{fontSize:12.5,color:"#6b21a8"}}>👁️ Scelte rapide risultato (Esercizio #{activeIdx+1} · Webcam):</b>
+        <button type="button" className="secondary" style={{fontSize:11,padding:"4px 8px"}} onClick={()=>setShowFaceChoices(false)}>Nascondi</button>
+      </div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        {mathFaceChoices.map((opt,ci)=><button key={ci} type="button" className="secondary" onClick={()=>{setValues(curr=>curr.map((v,idx2)=>idx2===activeIdx?opt:v));if(mode==="guided")verifySingleItem(activeIdx,opt);}} style={faceScanIdx===ci?{border:"3px solid #7c3aed",background:"#f3e8ff",fontWeight:800,fontSize:15}:{fontWeight:700,fontSize:15}}>{faceScanIdx===ci?"👁️ ":""}{opt}</button>)}
+      </div>
+    </div>}
     {!lockedExam?<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 12px",borderRadius:12,background:"#f8fbff",border:"1.5px solid #bfdbfe"}}>
       <div style={{display:"inline-flex",gap:6,flexWrap:"wrap"}}>
         <button type="button" onClick={()=>setMode("guided")} className={mode==="guided"?"primary":"secondary"} style={{padding:"7px 12px",fontSize:12.5}}>🧭 Esercitazione guidata (passo-passo)</button>
@@ -14075,7 +14468,7 @@ function LanguageExercisesPlayer({activity,onFinish,webcamPrefs={}}){
 }
 
 
-function EnglishReadingPlayer({activity,onFinish}){
+function EnglishReadingPlayer({activity,onFinish,webcamPrefs={}}){
   const rawLang=String(activity?.language||activity?.activityLanguage||"en").toLowerCase().split("-")[0];
   const language=["en","it","es","fr"].includes(rawLang)?rawLang:"en";
   const languageNames={en:"inglese",it:"italiano",es:"spagnolo",fr:"francese"};
@@ -14161,8 +14554,42 @@ function EnglishReadingPlayer({activity,onFinish}){
   };
 
   const panel={background:"#fff",border:"1px solid #dbe5f2",borderRadius:14,padding:16};
+  const [faceScanIdx,setFaceScanIdx]=useState(-1);
+  const finishReading=()=>onFinish(1,1,Math.max(1,tries),{
+    correctCount:analysis?1:0,
+    questionCount:1,
+    responses:transcript.trim()?[{question:`Lettura orale (${languageNames[language]})`,studentAnswer:transcript.trim(),correctAnswer:plainText.slice(0,220),isCorrect:true,explanation:analysis?.overall||"Prova orale svolta"}]:[],
+    completedContent:true
+  });
+  const engFaceOpts=[
+    speechState==="playing"?"⏸ Pausa audio":speechState==="paused"?"▶ Riprendi audio":"🔊 Ascolta testo",
+    "⏹ Ferma audio",
+    listening?"⏹ Ferma microfono":"🎙️ Avvia lettura vocale",
+    "✨ Correggi prova orale",
+    "✅ Termina lettura"
+  ];
+  const engFaceDis=[...(transcript.trim()&&!busy?[]:[3])];
+
   return <div style={{display:"grid",gap:16}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+      <div style={{width:"100%"}}>
+        <FaceAnswerControl
+          {...webcamPrefs}
+          options={engFaceOpts}
+          disabledIndices={engFaceDis}
+          stepLabel="Lettura e Pronuncia"
+          langCode={language}
+          onHighlightOption={setFaceScanIdx}
+          onSelectOption={(i)=>{
+            if(i===0){if(speechState==="playing")pauseSpeech();else if(speechState==="paused")resumeSpeech();else speak(plainText);}
+            else if(i===1){stopSpeech();}
+            else if(i===2){if(listening)stopListening();else startListening();}
+            else if(i===3){if(transcript.trim()&&!busy)analyzeSpeaking();}
+            else if(i===4){stopSpeech();finishReading();}
+          }}
+          onNext={finishReading}
+        />
+      </div>
       <div>
         <span className="tag">{languageNames[language].toUpperCase()} · LETTURA E PRONUNCIA{activity?.level?` · ${activity.level}`:""}</span>
         <h2 style={{margin:"6px 0 0"}}>{activity?.title||"Attività di lingua"}</h2>
