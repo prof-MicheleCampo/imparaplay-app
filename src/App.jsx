@@ -14679,10 +14679,7 @@ function ReportsDashboard({activities,profiles,classes=[],onReview}){
     const resps=Array.isArray(r.result?.responses)&&r.result.responses.length?r.result.responses:(Array.isArray(r.result?.evaluation?.responses)?r.result.evaluation.responses:[]);
     if(resps.length){
      resps.forEach((ans,ai)=>{
-      lines.push([fullName,clsName,r.activity.title,activityTypeLabel(r.activity.type),stLbl,sc,tot,pct,r.result?.attempts??"",grade,dt,ai+1,String(ans.question||"—").replace(/?
-/g," "),String(ans.studentAnswer||"—").replace(/?
-/g," "),String(ans.correctAnswer||"—").replace(/?
-/g," "),ans.isCorrect===true?"Corretta":ans.isCorrect===false?"Errata":"Registrata"].map(esc).join(";"));
+      lines.push([fullName,clsName,r.activity.title,activityTypeLabel(r.activity.type),stLbl,sc,tot,pct,r.result?.attempts??"",grade,dt,ai+1,String(ans.question||"—").replace(/\r?\n/g," "),String(ans.studentAnswer||"—").replace(/\r?\n/g," "),String(ans.correctAnswer||"—").replace(/\r?\n/g," "),ans.isCorrect===true?"Corretta":ans.isCorrect===false?"Errata":"Registrata"].map(esc).join(";"));
      });
     }else{
      lines.push([fullName,clsName,r.activity.title,activityTypeLabel(r.activity.type),stLbl,sc,tot,pct,r.result?.attempts??"",grade,dt,"",r.status==="pending"?"(Non ancora svolta)":"(Riepilogo)","","",stLbl].map(esc).join(";"));
